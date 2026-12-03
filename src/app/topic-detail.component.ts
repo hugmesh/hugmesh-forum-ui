@@ -100,6 +100,8 @@ export class TopicDetailComponent implements OnInit, AfterViewChecked, OnDestroy
 
   readonly replyBody = signal('');
   readonly busy = signal(false);
+  /** True while the moderator is asked to confirm hiding the topic (inline, no dialog). */
+  readonly confirmingHide = signal(false);
   readonly outcome = signal<{ kind: 'status' | 'alert'; text: string } | null>(null);
 
   /** A moderation action the BFF refused with the platform's step-up contract
@@ -270,6 +272,38 @@ export class TopicDetailComponent implements OnInit, AfterViewChecked, OnDestroy
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Hide the topic from every list (reversible by an admin). Two steps: ask, then do. */
+  async hideTopic(): Promise<void> {
+    const d = this.detail();
+    if (!d) return;
+    if (!this.confirmingHide()) {
+      this.confirmingHide.set(true);
+      return;
+    }
+    this.busy.set(true);
+    this.outcome.set(null);
+    try {
+      await this.forum.moderateTopic(d.topic.id, 'hide');
+      this.confirmingHide.set(false);
+      this.outcome.set({ kind: 'status', text: 'The topic is hidden. Members no longer see it.' });
+      void this.router.navigate(['../..'], { relativeTo: this.route });
+    } catch (e) {
+      this.confirmingHide.set(false);
+      this.outcome.set(
+        e instanceof StepUpRequiredError
+          ? { kind: 'alert', text: 'Hiding a topic needs a fresh second-factor check before the server will accept it.' }
+          : { kind: 'alert', text: 'Could not hide the topic. Please try again.' },
+      );
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Back out of the hide confirmation. */
+  cancelHide(): void {
+    this.confirmingHide.set(false);
   }
 
   /** The host-level URL the MFA challenge navigates back to once the session is

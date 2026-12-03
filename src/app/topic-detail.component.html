@@ -19,6 +19,16 @@
         >
           {{ d.topic.locked ? 'Unlock topic' : 'Lock topic' }}
         </button>
+        @if (!confirmingHide()) {
+          <button type="button" class="forum-btn forum-btn--ghost" data-testid="mod-hide-topic"
+                  [disabled]="busy()" (click)="hideTopic()">Hide topic</button>
+        } @else {
+          <span role="group" aria-label="Confirm hiding this topic" class="topic__confirm">
+            <span class="forum-muted">Hide this topic from every list?</span>
+            <button type="button" class="forum-btn" data-testid="mod-hide-confirm" [disabled]="busy()" (click)="hideTopic()">Yes, hide it</button>
+            <button type="button" class="forum-btn forum-btn--ghost" data-testid="mod-hide-cancel" (click)="cancelHide()">Cancel</button>
+          </span>
+        }
       </div>
     }
   </header>

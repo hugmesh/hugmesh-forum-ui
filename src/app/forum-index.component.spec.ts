@@ -34,12 +34,15 @@ describe('ForumIndexComponent', () => {
   let forum: jasmine.SpyObj<ForumService>;
   const canPost = signal(false);
   const canModerate = signal(false);
+  const isAdmin = signal(false);
 
   beforeEach(async () => {
     localStorage.clear();
     forum = jasmine.createSpyObj<ForumService>('ForumService', ['listCategories']);
     (forum as unknown as { canPost: typeof canPost }).canPost = canPost;
     (forum as unknown as { canModerate: typeof canModerate }).canModerate = canModerate;
+    (forum as unknown as { isAdmin: typeof isAdmin }).isAdmin = isAdmin;
+    isAdmin.set(false);
     canModerate.set(false);
     forum.listCategories.and.resolveTo([cat({ id: 1, name: 'General' }), cat({ id: 2, name: 'Off-topic' })]);
 
@@ -89,6 +92,29 @@ describe('ForumIndexComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   }
+
+  function tid(id: string): HTMLElement | null {
+    return el().querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  }
+
+  it('tells an admin who sees no categories that nobody can post, and links to the manager', async () => {
+    forum.listCategories.and.resolveTo([]);
+    isAdmin.set(true);
+    await render();
+    const hint = tid('forum-no-categories')!;
+    expect(hint.textContent).toContain('nobody can post');
+    expect(hint.querySelector('a')!.getAttribute('href')).toContain('admin/categories');
+    expect(tid('forum-manage-categories')).not.toBeNull();
+  });
+
+  it('tells a member who sees no categories to ask an administrator, with no manager link', async () => {
+    forum.listCategories.and.resolveTo([]);
+    isAdmin.set(false);
+    await render();
+    expect(tid('forum-no-categories')!.textContent).toContain('administrator');
+    expect(tid('forum-no-categories')!.querySelector('a')).toBeNull();
+    expect(tid('forum-manage-categories')).toBeNull();
+  });
 
   it('has a single h1 forum title and an h2 categories heading (heading hierarchy)', async () => {
     canPost.set(false);
@@ -195,6 +221,7 @@ describe('ForumIndexComponent links resolve inside the forum mount', () => {
     const forum = jasmine.createSpyObj<ForumService>('ForumService', ['listCategories']);
     (forum as unknown as { canPost: unknown }).canPost = signal(true);
     (forum as unknown as { canModerate: unknown }).canModerate = signal(true);
+    (forum as unknown as { isAdmin: unknown }).isAdmin = signal(false);
     forum.listCategories.and.resolveTo([cat({ id: 1, name: 'General' }), cat({ id: 42, name: 'Off-topic' })]);
     const annService = jasmine.createSpyObj<ForumAnnouncementsService>('ForumAnnouncementsService', ['load']);
     (annService as unknown as { visible: ReturnType<typeof signal> }).visible = signal([]);
