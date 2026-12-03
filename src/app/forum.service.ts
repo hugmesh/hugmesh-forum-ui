@@ -3,6 +3,7 @@ import { Injectable, InjectionToken, computed, inject } from '@angular/core';
 import { SessionService } from './session.service';
 import { ForumService as GenForumService } from './api/services/forum.service';
 import { ForumModerationService as GenForumModerationService } from './api/services/forum-moderation.service';
+import { ForumAdminService as GenForumAdminService } from './api/services/forum-admin.service';
 import { toStepUpError } from './step-up';
 
 /** Base URL of the forum BFF. The fe-gateway proxies same-origin /bff/forum/**
@@ -19,6 +20,9 @@ export const FORUM_BASE_URL = new InjectionToken<string>('FORUM_BASE_URL', {
 // Contract (mirrors hugmesh-forum-bff-api ForumDto; would be the ng-openapi-gen
 // shape from /v3/api-docs once the BFF spec is captured — see README "Typed API").
 // ---------------------------------------------------------------------------
+
+/** The verbs the topic moderation menu can send: lock/unlock (reversible), hide, delete. */
+export type ModerateTopicAction = 'lock' | 'unlock' | 'hide' | 'delete';
 
 export interface ForumCategory {
   id: number;
@@ -226,6 +230,10 @@ export class ForumService {
   private readonly session = inject(SessionService);
   private readonly gen = inject(GenForumService);
   private readonly genMod = inject(GenForumModerationService);
+  private readonly genAdmin = inject(GenForumAdminService);
+
+  /** True for ROLE_ADMIN: the only role that manages categories, bans and the admin queue. */
+  readonly isAdmin = computed(() => (this.session.session()?.roles ?? []).includes('admin'));
 
   /** True when the caller may create topics / reply / start new topics: they
    *  hold the Casdoor 'forum' role OR are an admin (admins reach forum surfaces
@@ -365,7 +373,9 @@ export class ForumService {
    * @param action - `'lock'` to disable new replies, `'unlock'` to re-enable.
    * @param reason - Optional moderator note recorded in the forum audit trail.
    */
-  moderateTopic(topicId: number, action: 'lock' | 'unlock', reason?: string): Promise<void> {
+  moderateTopic(topicId: number, action: ModerateTopicAction, reason?: string): Promise<void> {
+    // 'unlock' is the UI verb for undoing a lock; the BFF/extension verbs are hide/lock/delete,
+    // so unlock goes out as the lock toggle the BFF already understands.
     return this.genMod
       .moderateForumTopic({ id: topicId, body: reason ? { action, reason } : { action } })
       .then(() => undefined)
@@ -404,6 +414,23 @@ export class ForumService {
       .catch((e: unknown) => {
         throw toStepUpError(e) ?? e;
       });
+  }
+
+  /** ADMIN: every category the board has (GET /bff/forum/admin/categories). */
+  async listAdminCategories(): Promise<ForumCategory[]> {
+    const r = (await this.genAdmin.listForumAdminCategories()) as { categories?: unknown };
+    return Array.isArray(r.categories) ? (r.categories as ForumCategory[]) : [];
+  }
+
+  /**
+   * ADMIN: create a category (POST /bff/forum/admin/categories). The BFF answers
+   * `created` when phpBB applied it and `pending-reconcile` (HTTP 202) when the board
+   * is not reachable, in which case NOTHING exists yet: the caller must say so.
+   */
+  async createCategory(name: string, description: string, parentId?: number): Promise<'created' | 'pending'> {
+    const body = { name, description, ...(parentId ? { parentId } : {}) };
+    const r = (await this.genAdmin.createForumCategory({ body })) as { state?: unknown };
+    return r.state === 'created' ? 'created' : 'pending';
   }
 
   /** Whether the current caller owns this post (post.authorSubject == jwt sub)

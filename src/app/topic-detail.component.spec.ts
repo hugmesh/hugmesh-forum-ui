@@ -246,6 +246,48 @@ describe('TopicDetailComponent', () => {
     expect(btn.textContent!.trim()).toBe('Lock topic');
   });
 
+  it('Hide topic asks first and sends nothing until the moderator confirms', async () => {
+    canModerate.set(true);
+    forum.moderateTopic.and.resolveTo();
+    await render();
+    const q = (id: string) => el().querySelector<HTMLButtonElement>(`[data-testid="${id}"]`);
+    expect(q('mod-hide-confirm')).toBeNull();
+    q('mod-hide-topic')!.click();
+    fixture.detectChanges();
+    expect(forum.moderateTopic).not.toHaveBeenCalled();
+    expect(q('mod-hide-confirm')).not.toBeNull();
+    q('mod-hide-cancel')!.click();
+    fixture.detectChanges();
+    expect(forum.moderateTopic).not.toHaveBeenCalled();
+    expect(q('mod-hide-topic')).not.toBeNull();
+  });
+
+  it('confirming Hide topic sends the hide verb for this topic', async () => {
+    canModerate.set(true);
+    forum.moderateTopic.and.resolveTo();
+    await render();
+    const q = (id: string) => el().querySelector<HTMLButtonElement>(`[data-testid="${id}"]`);
+    q('mod-hide-topic')!.click();
+    fixture.detectChanges();
+    q('mod-hide-confirm')!.click();
+    await fixture.whenStable();
+    expect(forum.moderateTopic).toHaveBeenCalledTimes(1);
+    expect(forum.moderateTopic.calls.mostRecent().args[1]).toBe('hide');
+  });
+
+  it('a failed Hide topic says so and keeps the topic', async () => {
+    canModerate.set(true);
+    forum.moderateTopic.and.rejectWith(new Error('500'));
+    await render();
+    const q = (id: string) => el().querySelector<HTMLButtonElement>(`[data-testid="${id}"]`);
+    q('mod-hide-topic')!.click();
+    fixture.detectChanges();
+    q('mod-hide-confirm')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Could not hide the topic');
+  });
+
   it('toggleLock locks the topic, flips it locally, and suppresses the reply form', async () => {
     canModerate.set(true);
     canPost.set(true);
