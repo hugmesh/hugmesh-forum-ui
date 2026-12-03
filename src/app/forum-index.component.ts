@@ -50,8 +50,6 @@ export class ForumIndexComponent implements OnInit {
   /** Role-responsive: the moderation queue entry point is shown only to a forum
    *  moderator (ADMIN, or MOD+FORUM). The page and the BFF re-check. */
   readonly canModerate = this.forum.canModerate;
-  /** ADMIN only: shows the category manager link and the empty-state hint. */
-  readonly isAdmin = this.forum.isAdmin;
 
   /**
    * Close the VN editor panel and return focus to its toggle button.

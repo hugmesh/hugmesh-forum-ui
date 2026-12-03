@@ -18,9 +18,6 @@
     @if (canModerate()) {
       <a routerLink="moderation" class="forum-btn forum-btn--ghost" data-testid="forum-moderation-link">Moderation queue</a>
     }
-    @if (isAdmin()) {
-      <a routerLink="admin/categories" class="forum-btn forum-btn--ghost" data-testid="forum-manage-categories">Manage categories</a>
-    }
     @if (canPost()) {
       <a routerLink="create-topic" class="forum-btn" data-testid="forum-new-topic">New topic</a>
     }
@@ -44,15 +41,7 @@
   <section class="forum-categories" role="region" aria-labelledby="forum-categories-heading">
     <h2 id="forum-categories-heading">Categories</h2>
     @if (categories().length === 0) {
-      @if (isAdmin()) {
-        <p class="forum-muted" data-testid="forum-no-categories">
-          No categories yet, so nobody can post. <a routerLink="admin/categories">Create the first category</a>.
-        </p>
-      } @else {
-        <p class="forum-muted" data-testid="forum-no-categories">
-          No categories yet. A forum administrator has to create one before anyone can post.
-        </p>
-      }
+      <p class="forum-muted">No categories yet.</p>
     } @else {
       <ul class="forum-category-list">
         @for (c of categories(); track trackId($index, c)) {
