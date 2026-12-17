@@ -5,7 +5,6 @@ import { TopicDetailComponent } from './topic-detail.component';
 import { CreateTopicComponent } from './create-topic.component';
 import { ForumProfileComponent } from './forum-profile.component';
 import { ModerationQueueComponent } from './moderation-queue.component';
-import { ForumCategoriesAdminComponent } from './forum-categories-admin.component';
 
 /** Lazy-loadable routes for the Forum module. Mounted by the host at
  *  /social/forum (see host app.routes.ts) via loadRemoteModule('forum','./routes').
@@ -15,7 +14,6 @@ import { ForumCategoriesAdminComponent } from './forum-categories-admin.componen
  *  - topics/:id       TopicDetail (the topic + replies + inline reply form)
  *  - create-topic     CreateTopic (gated to forum-role / admin)
  *  - moderation       ModerationQueue (queue depth; the page itself gates on canModerate)
- *  - admin/categories ForumCategoriesAdmin (ADMIN: list + create categories)
  *  - profile/:subject FORUM PROFILE — embeds OUR federated user-profile fragment
  *                     for the poster (NOT a phpBB profile/memberlist page). */
 export const FORUM_ROUTES: Routes = [
@@ -24,6 +22,5 @@ export const FORUM_ROUTES: Routes = [
   { path: 'topics/:id', component: TopicDetailComponent },
   { path: 'create-topic', component: CreateTopicComponent },
   { path: 'moderation', component: ModerationQueueComponent },
-  { path: 'admin/categories', component: ForumCategoriesAdminComponent },
   { path: 'profile/:subject', component: ForumProfileComponent },
 ];
