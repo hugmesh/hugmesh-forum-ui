@@ -54,43 +54,43 @@ export interface SeedUser {
 export const SEED_USERS: SeedUser[] = [
   // ── Superadmin — the ROLE_SUPERADMIN row of forum-bff's admin surface
   //    (/bff/forum/admin/** is stepUp(hasAnyRole('ADMIN','SUPERADMIN'))). Spelled
-  //    `superadmin` with roles ['superadmin', 'admin'] to match the hugmesh-admin-ui
+  //    `e2e-superadmin` with roles ['superadmin', 'admin'] to match the hugmesh-admin-ui
   //    and hugmesh-mod-ui rosters, so one persona name means one identity across the
   //    UI suites. NOTE: the generator's stack seed names its superadmin
   //    `e2e-superadmin` (tests/e2e-extra-personas.sh, CASDOOR_SUPERADMIN_USERNAME),
   //    and none of this roster's names are seeded by it — see e2e/README.md.
-  { username: 'superadmin', passwordEnv: 'E2E_SUPERADMIN_PASSWORD', provider: 'google', roles: ['superadmin', 'admin'], kind: 'superadmin' },
+  { username: 'e2e-superadmin', passwordEnv: 'E2E_SUPERADMIN_PASSWORD', provider: 'google', roles: ['superadmin', 'admin'], kind: 'superadmin' },
 
   // ── Admin — reaches every forum surface via the gateway admin-bypass; may
   //    post, moderate (edit/delete ANY post, lock threads), regardless of the
   //    'forum' role. The ALLOW ceiling.
-  { username: 'admin', passwordEnv: 'E2E_ADMIN_PASSWORD', provider: 'google', roles: ['admin'], kind: 'admin', domain: 'domain-a' },
+  { username: 'e2e-admin', passwordEnv: 'E2E_ADMIN_PASSWORD', provider: 'google', roles: ['admin'], kind: 'admin', domain: 'domain-a' },
 
   // ── Forum moderator — a mod who ALSO holds the forum role (the ROLE_FORUM_MOD
   //    AND-of-mod+forum the BFF enforces). May post AND moderate others' posts.
-  { username: 'forum-mod', passwordEnv: 'E2E_FORUM_MOD_PASSWORD', provider: 'google', roles: ['mod', 'forum'], kind: 'forum-mod', domain: 'domain-a' },
+  { username: 'e2e-forum-mod', passwordEnv: 'E2E_FORUM_MOD_PASSWORD', provider: 'google', roles: ['mod', 'forum'], kind: 'forum-mod', domain: 'domain-a' },
 
   // ── Forum user — holds the 'forum' role: may view + post + reply + edit/delete
   //    OWN posts, but NOT moderate others'. The everyday participant.
-  { username: 'forum-user', passwordEnv: 'E2E_FORUM_USER_PASSWORD', provider: 'discord', roles: ['user', 'forum'], kind: 'forum-user', domain: 'domain-a' },
+  { username: 'e2e-forum', passwordEnv: 'E2E_FORUM_PASSWORD', provider: 'discord', roles: ['user', 'forum'], kind: 'forum-user', domain: 'domain-a' },
 
   // ── Second forum user (same domain) — drives the CROSS-USER ownership matrix:
-  //    DENIED edit/delete on forum-user's post (no edit control rendered).
-  { username: 'forum-user-2', passwordEnv: 'E2E_FORUM_USER2_PASSWORD', provider: 'google', roles: ['user', 'forum'], kind: 'forum-user', domain: 'domain-a' },
+  //    DENIED edit/delete on e2e-forum's post (no edit control rendered).
+  { username: 'e2e-forum-2', passwordEnv: 'E2E_FORUM_2_PASSWORD', provider: 'google', roles: ['user', 'forum'], kind: 'forum-user', domain: 'domain-a' },
 
   // ── Bare mod — has 'mod' but NOT 'forum': canModerate is FALSE (a bare mod is
   //    not a forum moderator) AND canPost is FALSE. The subtle DENY: a powerful
   //    role elsewhere that is read-only here.
-  { username: 'bare-mod', passwordEnv: 'E2E_BARE_MOD_PASSWORD', provider: 'discord', roles: ['mod'], kind: 'bare-mod', domain: 'domain-a' },
+  { username: 'e2e-mod', passwordEnv: 'E2E_MOD_PASSWORD', provider: 'discord', roles: ['mod'], kind: 'bare-mod', domain: 'domain-a' },
 
   // ── Plain user — 'user' only, no 'forum' role: may VIEW but the post/reply/
   //    new-topic affordances are hidden and the gated-helptext shows instead.
-  { username: 'plain-user', passwordEnv: 'E2E_USER_PASSWORD', provider: 'google', roles: ['user'], kind: 'plain-user', domain: 'domain-a' },
+  { username: 'e2e-user', passwordEnv: 'E2E_USER_PASSWORD', provider: 'google', roles: ['user'], kind: 'plain-user', domain: 'domain-a' },
 
-  // ── Domain-B forum user — same role shape as forum-user but a DIFFERENT brand.
+  // ── Domain-B forum user — same role shape as e2e-forum but a DIFFERENT brand.
   //    Drives the cross-domain isolation specs: DENIED on domain-A forum
   //    resources at the per-brand BFF boundary.
-  { username: 'forum-user-domain-b', passwordEnv: 'E2E_FORUM_USER_B_PASSWORD', provider: 'discord', roles: ['user', 'forum'], kind: 'forum-user', domain: 'domain-b' },
+  { username: 'e2e-tenant2-forum', passwordEnv: 'E2E_TENANT2_FORUM_PASSWORD', provider: 'discord', roles: ['user', 'forum'], kind: 'forum-user', domain: 'domain-b' },
 
   // ── Anonymous — no session at all; the floor of the DENY matrix. Sees the
   //    read-only forum (if the brand makes it public) but no post affordances,

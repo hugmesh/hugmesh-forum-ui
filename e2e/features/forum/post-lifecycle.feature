@@ -14,31 +14,31 @@ Feature: Post edit/delete round-trips with cross-user consequence (MULTIUSER)
     Given a clean session
 
   Scenario: An owner's edit is seen by another reader with the edited marker
-    Given "forum-user" is logged in in their own context
-    And "forum-user-2" is logged in in their own context
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" posts a reply "lifecycle-edit-src"
-    And "forum-user" edits their post with body "lifecycle-edit-src" to "lifecycle-edit-dst"
-    And "forum-user-2" navigates to "/social/forum/topics/1"
-    Then "forum-user-2" sees "forum-user"'s post body "lifecycle-edit-dst" with an edited marker
+    Given "e2e-forum" is logged in in their own context
+    And "e2e-forum-2" is logged in in their own context
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" posts a reply "lifecycle-edit-src"
+    And "e2e-forum" edits their post with body "lifecycle-edit-src" to "lifecycle-edit-dst"
+    And "e2e-forum-2" navigates to "/social/forum/topics/1"
+    Then "e2e-forum-2" sees "e2e-forum"'s post body "lifecycle-edit-dst" with an edited marker
 
   Scenario: A moderator deletes a victim's post and the victim sees it gone
-    Given "forum-user" is logged in in their own context
-    And "admin" is logged in in their own context
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" posts a reply "lifecycle-victim-alpha"
-    And "admin" navigates to "/social/forum/topics/1"
-    And "admin" deletes the post with body "lifecycle-victim-alpha"
-    And "forum-user" reloads
-    Then "forum-user" does not see a post with body "lifecycle-victim-alpha"
+    Given "e2e-forum" is logged in in their own context
+    And "e2e-admin" is logged in in their own context
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" posts a reply "lifecycle-victim-alpha"
+    And "e2e-admin" navigates to "/social/forum/topics/1"
+    And "e2e-admin" deletes the post with body "lifecycle-victim-alpha"
+    And "e2e-forum" reloads
+    Then "e2e-forum" does not see a post with body "lifecycle-victim-alpha"
 
   Scenario: An owner deletes their own reply and it is gone for a second reader
-    Given "forum-user" is logged in in their own context
-    And "forum-user-2" is logged in in their own context
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" posts a reply "lifecycle-own-beta"
-    And "forum-user-2" navigates to "/social/forum/topics/1"
-    Then "forum-user-2" sees a post with body "lifecycle-own-beta"
-    When "forum-user" deletes the post with body "lifecycle-own-beta"
-    And "forum-user-2" reloads
-    Then "forum-user-2" does not see a post with body "lifecycle-own-beta"
+    Given "e2e-forum" is logged in in their own context
+    And "e2e-forum-2" is logged in in their own context
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" posts a reply "lifecycle-own-beta"
+    And "e2e-forum-2" navigates to "/social/forum/topics/1"
+    Then "e2e-forum-2" sees a post with body "lifecycle-own-beta"
+    When "e2e-forum" deletes the post with body "lifecycle-own-beta"
+    And "e2e-forum-2" reloads
+    Then "e2e-forum-2" does not see a post with body "lifecycle-own-beta"

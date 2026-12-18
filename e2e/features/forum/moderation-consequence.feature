@@ -14,30 +14,30 @@ Feature: Forum moderation consequence (MULTIUSER — mod acts, author feels it)
     Given a clean session
 
   Scenario: A moderator locks a topic and the author loses the reply form
-    Given "forum-user" is logged in in their own context
-    And "forum-mod" is logged in in their own context
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees the reply form
-    When "forum-mod" navigates to "/social/forum/topics/1"
-    And "forum-mod" locks the topic
-    And "forum-user" reloads
-    Then "forum-user" sees the locked-topic notice
-    And "forum-user" does not see the reply form
+    Given "e2e-forum" is logged in in their own context
+    And "e2e-forum-mod" is logged in in their own context
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees the reply form
+    When "e2e-forum-mod" navigates to "/social/forum/topics/1"
+    And "e2e-forum-mod" locks the topic
+    And "e2e-forum" reloads
+    Then "e2e-forum" sees the locked-topic notice
+    And "e2e-forum" does not see the reply form
 
   Scenario: A moderator unlock restores the author's reply form
-    Given "forum-user" is logged in in their own context
-    And "forum-mod" is logged in in their own context
-    When "forum-mod" navigates to "/social/forum/topics/99"
-    And "forum-mod" unlocks the topic
-    And "forum-user" navigates to "/social/forum/topics/99"
-    Then "forum-user" sees the reply form
+    Given "e2e-forum" is logged in in their own context
+    And "e2e-forum-mod" is logged in in their own context
+    When "e2e-forum-mod" navigates to "/social/forum/topics/99"
+    And "e2e-forum-mod" unlocks the topic
+    And "e2e-forum" navigates to "/social/forum/topics/99"
+    Then "e2e-forum" sees the reply form
 
   Scenario: A bare mod without the forum role sees no lock control
-    Given "bare-mod" has a seeded session
-    When "bare-mod" navigates to "/social/forum/topics/1"
-    Then "bare-mod" does not see the "mod-lock-toggle" control
+    Given "e2e-mod" has a seeded session
+    When "e2e-mod" navigates to "/social/forum/topics/1"
+    Then "e2e-mod" does not see the "mod-lock-toggle" control
 
   Scenario: A plain forum user sees no lock control
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" does not see the "mod-lock-toggle" control
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" does not see the "mod-lock-toggle" control

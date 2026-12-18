@@ -37,13 +37,13 @@ Feature: Forum cross-domain isolation (CROSS-USER multi-tenant)
   # cookie the domain-A forum-bff must reject — a seeded (cookie-less) session
   # would only prove the anonymous DENY, not the cross-tenant one.
   Scenario: A domain-B forum member is denied reading a domain-A forum topic
-    Given "forum-user-domain-b" is logged in
-    When "forum-user-domain-b" navigates to "/social/forum"
-    And "forum-user-domain-b" GETs "/bff/forum/topics/10"
+    Given "e2e-tenant2-forum" is logged in
+    When "e2e-tenant2-forum" navigates to "/social/forum"
+    And "e2e-tenant2-forum" GETs "/bff/forum/topics/10"
     Then the response status is one of 401 or 403
 
   Scenario: A domain-B forum member is denied posting to a domain-A forum topic
-    Given "forum-user-domain-b" is logged in
-    When "forum-user-domain-b" navigates to "/social/forum"
-    And "forum-user-domain-b" POSTs to "/bff/forum/topics/10/replies"
+    Given "e2e-tenant2-forum" is logged in
+    When "e2e-tenant2-forum" navigates to "/social/forum"
+    And "e2e-tenant2-forum" POSTs to "/bff/forum/topics/10/replies"
     Then the response status is one of 401 or 403

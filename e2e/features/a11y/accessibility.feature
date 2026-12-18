@@ -16,27 +16,27 @@ Feature: Forum accessibility contracts (a11y)
     Given a clean session
 
   Scenario: The skip link is the first tab stop and moves focus to main
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    Then "forum-user" can tab to the skip link
-    And activating the skip link moves focus to the main region "forum-user"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    Then "e2e-forum" can tab to the skip link
+    And activating the skip link moves focus to the main region "e2e-forum"
 
   Scenario: The forum index exposes named landmarks and regions
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    Then the categories region has an accessible name "forum-user"
-    And there is no forum search nav "forum-user"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    Then the categories region has an accessible name "e2e-forum"
+    And there is no forum search nav "e2e-forum"
 
   Scenario: The topic pagination is keyboard-reachable with accessible names
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum/categories/1"
-    And "forum-user" focuses the next-page button
-    Then the pagination nav has an accessible name "forum-user"
-    And the next-page button has an accessible name "forum-user"
-    And the page-status region announces politely "forum-user"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum/categories/1"
+    And "e2e-forum" focuses the next-page button
+    Then the pagination nav has an accessible name "e2e-forum"
+    And the next-page button has an accessible name "e2e-forum"
+    And the page-status region announces politely "e2e-forum"
 
   Scenario: Focus is restored to the main region after a route change
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" navigates to "/social/forum/categories/1"
-    Then focus is restored to the main region after navigation "forum-user"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" navigates to "/social/forum/categories/1"
+    Then focus is restored to the main region after navigation "e2e-forum"

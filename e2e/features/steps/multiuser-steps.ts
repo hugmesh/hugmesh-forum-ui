@@ -32,7 +32,7 @@ function pageOf(username: string): Page {
 
 /** A post <article> whose author link label EXACTLY matches `author` (the
  *  cluster seed keys the author label to the username). Exact match matters:
- *  "forum-user" is a substring of "forum-user-2", so a loose hasText would
+ *  "e2e-forum" is a substring of "e2e-forum-2", so a loose hasText would
  *  cross-match the two identities. */
 function articleByAuthor(page: Page, author: string) {
   const exact = new RegExp(`^\\s*${author.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);

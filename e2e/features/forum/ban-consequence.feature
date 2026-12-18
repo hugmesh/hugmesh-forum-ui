@@ -13,9 +13,9 @@ Feature: Ban consequence on a live forum session (MULTIUSER)
     Given a clean session
 
   Scenario: A banned user's reply is rejected loudly, not silently dropped
-    Given "forum-user" is logged in
-    And "forum-user"'s next reply will be rejected with 403
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees the reply form
-    When "forum-user" attempts a reply "ban-consequence-attempt"
-    Then "forum-user" sees the reply failure announced
+    Given "e2e-forum" is logged in
+    And "e2e-forum"'s next reply will be rejected with 403
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees the reply form
+    When "e2e-forum" attempts a reply "ban-consequence-attempt"
+    Then "e2e-forum" sees the reply failure announced
