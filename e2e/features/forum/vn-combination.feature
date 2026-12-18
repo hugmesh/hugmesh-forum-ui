@@ -25,12 +25,12 @@ Feature: VN combinations — skin/accent sweep, sticker caps, editor payloads, f
 
   # ── skin x accent render sweep (post-card boundary) ─────────────────────────
   Scenario Outline: Skin "<skin>" with accent <accent> lands on the author's post card
-    Given "forum-user" has a seeded session
-    And "forum-user" intercepts VN profile saves
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" saves a VN profile with skin "<skin>" and accent "<accent>"
-    And "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees their own post article with vnskin "<skin>" and accent "<accent>"
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" intercepts VN profile saves
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" saves a VN profile with skin "<skin>" and accent "<accent>"
+    And "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees their own post article with vnskin "<skin>" and accent "<accent>"
 
     Examples:
       | skin    | accent |
@@ -50,11 +50,11 @@ Feature: VN combinations — skin/accent sweep, sticker caps, editor payloads, f
   # once; the assertion pins the EXACT PUT body (skin, voice, accent null-vs-
   # default-#7c4dff) so a serializer regression cannot hide behind the UI.
   Scenario Outline: Saving skin "<skin>" + voice "<voice>" PUTs exactly the picked values
-    Given "forum-user" has a seeded session
-    And "forum-user" intercepts VN profile saves
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" saves a VN profile with skin "<skin>", voice "<voice>" and accent "<accent>"
-    Then the captured VN save payload for "forum-user" has skin "<skin>", voice "<voice>" and accent "<accent>"
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" intercepts VN profile saves
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" saves a VN profile with skin "<skin>", voice "<voice>" and accent "<accent>"
+    Then the captured VN save payload for "e2e-forum" has skin "<skin>", voice "<voice>" and accent "<accent>"
 
     Examples:
       | skin    | voice  | accent |
@@ -67,9 +67,9 @@ Feature: VN combinations — skin/accent sweep, sticker caps, editor payloads, f
 
   # ── sticker token render sweep (8/post cap) ─────────────────────────────────
   Scenario Outline: A post with <tokens> sticker tokens renders <rendered> sticker images
-    Given "forum-user" has a seeded session
+    Given "e2e-forum" has a seeded session
     And a topic post containing <tokens> sticker tokens
-    When "forum-user" navigates to "/social/forum/topics/1"
+    When "e2e-forum" navigates to "/social/forum/topics/1"
     Then the newest post shows exactly <rendered> rendered sticker images
 
     Examples:
@@ -80,72 +80,72 @@ Feature: VN combinations — skin/accent sweep, sticker caps, editor payloads, f
       | 9      | 8        |
 
   Scenario: A malformed sticker slug stays inert text (never an image)
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" posts a reply ":snap-sticker:NOT_A_SLUG!: stays literal"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" posts a reply ":snap-sticker:NOT_A_SLUG!: stays literal"
     Then the newest post shows exactly 0 rendered sticker images
     And the newest post still contains the literal text ":snap-sticker:NOT_A_SLUG!:"
 
   Scenario: A sticker token inside a code block still renders as a safe same-origin image
-    Given "forum-user" has a seeded session
-    And "forum-user" owns the sticker "wave"
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" posts a reply "`:snap-sticker:wave:`"
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" owns the sticker "wave"
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" posts a reply "`:snap-sticker:wave:`"
     Then the newest post renders a sticker image inside a code element
 
   # ── read-aloud toggle states across posts ───────────────────────────────────
   Scenario: Read aloud is exclusive — starting a second post releases the first
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" activates the read-aloud control on post 1
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" activates the read-aloud control on post 1
     Then the read-aloud control on post 1 is pressed
-    When "forum-user" activates the read-aloud control on post 2
+    When "e2e-forum" activates the read-aloud control on post 2
     Then the read-aloud control on post 2 is pressed
     And the read-aloud control on post 1 is not pressed
 
   # ── fail-soft floor: VN lookup outage ───────────────────────────────────────
   Scenario: A VN profile service outage renders posts exactly as pre-feature
-    Given "forum-user" has a seeded session
+    Given "e2e-forum" has a seeded session
     And the VN profile service is unavailable
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees at least one post article
-    And "forum-user" sees a post article without any vnskin attribute
-    And "forum-user" does not see the "post-sprite" control
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees at least one post article
+    And "e2e-forum" sees a post article without any vnskin attribute
+    And "e2e-forum" does not see the "post-sprite" control
 
   # ── editor a11y: Escape + focus return ──────────────────────────────────────
   Scenario: Escape closes the VN editor and returns focus to its toggle
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" activates the "vn-profile-toggle" control
-    Then "forum-user" sees the "vn-editor" control
-    When "forum-user" focuses the "vn-editor-save" control
-    And "forum-user" presses "Escape"
-    Then "forum-user" does not see the "vn-editor" control
-    And the "vn-profile-toggle" control is focused for "forum-user"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" activates the "vn-profile-toggle" control
+    Then "e2e-forum" sees the "vn-editor" control
+    When "e2e-forum" focuses the "vn-editor-save" control
+    And "e2e-forum" presses "Escape"
+    Then "e2e-forum" does not see the "vn-editor" control
+    And the "vn-profile-toggle" control is focused for "e2e-forum"
 
   # ── sticker picker keyboard operability ─────────────────────────────────────
   Scenario: The sticker picker is fully keyboard operable
-    Given "forum-user" has a seeded session
-    And "forum-user" owns the stickers "wave" and "hug"
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees the "sticker-toggle" control
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" owns the stickers "wave" and "hug"
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees the "sticker-toggle" control
     And the "sticker-toggle" control shows aria-expanded "false"
-    When "forum-user" activates the "sticker-toggle" control
+    When "e2e-forum" activates the "sticker-toggle" control
     Then the "sticker-toggle" control shows aria-expanded "true"
-    When "forum-user" focuses the "sticker-insert-wave" control
-    And "forum-user" presses "ArrowRight"
-    Then the "sticker-insert-hug" control is focused for "forum-user"
-    When "forum-user" presses "Enter"
-    Then the reply draft for "forum-user" contains ":snap-sticker:hug:"
+    When "e2e-forum" focuses the "sticker-insert-wave" control
+    And "e2e-forum" presses "ArrowRight"
+    Then the "sticker-insert-hug" control is focused for "e2e-forum"
+    When "e2e-forum" presses "Enter"
+    Then the reply draft for "e2e-forum" contains ":snap-sticker:hug:"
 
   # ── phone / tablet coverage ─────────────────────────────────────────────────
   Scenario Outline: Topic detail with VN cards fits a <device> viewport without horizontal scroll
-    Given "forum-user" has a seeded session
-    And "forum-user" uses a <device> viewport
-    And "forum-user" has a saved VN profile with a character sticker
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees at least one post article
-    And the page shows no horizontal scroll for "forum-user"
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" uses a <device> viewport
+    And "e2e-forum" has a saved VN profile with a character sticker
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees at least one post article
+    And the page shows no horizontal scroll for "e2e-forum"
 
     Examples:
       | device |
@@ -153,12 +153,12 @@ Feature: VN combinations — skin/accent sweep, sticker caps, editor payloads, f
       | tablet |
 
   Scenario Outline: The VN profile editor fits a <device> viewport without horizontal scroll
-    Given "forum-user" has a seeded session
-    And "forum-user" uses a <device> viewport
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" activates the "vn-profile-toggle" control
-    Then "forum-user" sees the "vn-editor" control
-    And the page shows no horizontal scroll for "forum-user"
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" uses a <device> viewport
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" activates the "vn-profile-toggle" control
+    Then "e2e-forum" sees the "vn-editor" control
+    And the page shows no horizontal scroll for "e2e-forum"
 
     Examples:
       | device |
@@ -166,8 +166,8 @@ Feature: VN combinations — skin/accent sweep, sticker caps, editor payloads, f
       | tablet |
 
   Scenario: Editor controls meet the 44px touch-target floor on a touch phone
-    Given "forum-user" has a seeded touch session
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" activates the "vn-profile-toggle" control
-    Then "forum-user" sees the "vn-editor" control
-    And every interactive control in the VN editor is at least 44px tall for "forum-user"
+    Given "e2e-forum" has a seeded touch session
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" activates the "vn-profile-toggle" control
+    Then "e2e-forum" sees the "vn-editor" control
+    And every interactive control in the VN editor is at least 44px tall for "e2e-forum"

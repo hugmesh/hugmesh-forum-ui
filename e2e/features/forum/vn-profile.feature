@@ -29,14 +29,14 @@ Feature: VN profiles — character sprites, stickers and voicebox skins on forum
 
   # ── entry point ─────────────────────────────────────────────────────────────
   Scenario: A logged-in user reaches the VN profile editor from the index header
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    Then "forum-user" sees the "vn-profile-toggle" control
-    When "forum-user" activates the "vn-profile-toggle" control
-    Then "forum-user" sees the "vn-editor" control
-    And "forum-user" sees the "vn-editor-skin-glass" control
-    And "forum-user" sees the "vn-editor-voice" control
-    And "forum-user" sees the "vn-editor-save" control
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    Then "e2e-forum" sees the "vn-profile-toggle" control
+    When "e2e-forum" activates the "vn-profile-toggle" control
+    Then "e2e-forum" sees the "vn-editor" control
+    And "e2e-forum" sees the "vn-editor-skin-glass" control
+    And "e2e-forum" sees the "vn-editor-voice" control
+    And "e2e-forum" sees the "vn-editor-save" control
 
   Scenario: An anonymous visitor gets no VN profile entry point
     Given "anonymous" is anonymous
@@ -46,55 +46,55 @@ Feature: VN profiles — character sprites, stickers and voicebox skins on forum
 
   # ── saving a profile restyles the author's posts ────────────────────────────
   Scenario: Saving a voicebox skin + accent restyles the author's own posts
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" activates the "vn-profile-toggle" control
-    And "forum-user" chooses the "vn-editor-skin-glass" option
-    And "forum-user" activates the "vn-editor-save" control
-    And "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees their own post article with vnskin "glass"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" activates the "vn-profile-toggle" control
+    And "e2e-forum" chooses the "vn-editor-skin-glass" option
+    And "e2e-forum" activates the "vn-editor-save" control
+    And "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees their own post article with vnskin "glass"
 
   Scenario: Posts by authors without a VN profile render exactly as today
-    Given "plain-user" has a seeded session
-    When "plain-user" navigates to "/social/forum/topics/1"
-    Then "plain-user" sees a post article without any vnskin attribute
-    And "plain-user" does not see the "post-sprite" control
+    Given "e2e-user" has a seeded session
+    When "e2e-user" navigates to "/social/forum/topics/1"
+    Then "e2e-user" sees a post article without any vnskin attribute
+    And "e2e-user" does not see the "post-sprite" control
 
   Scenario: A profiled author's posts carry the character sprite column
-    Given "forum-user" has a seeded session
-    And "forum-user" has a saved VN profile with a character sticker
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees the "post-sprite" control
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" has a saved VN profile with a character sticker
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees the "post-sprite" control
 
   # ── stickers in the composers ───────────────────────────────────────────────
   Scenario: The sticker picker is hidden when the sticker endpoint is unavailable
-    Given "forum-user" has a seeded session
+    Given "e2e-forum" has a seeded session
     And the character sticker endpoint is unavailable
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" does not see the "sticker-toggle" control
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" does not see the "sticker-toggle" control
 
   Scenario: Inserting a sticker from the reply composer renders it as an image
-    Given "forum-user" has a seeded session
-    And "forum-user" owns the sticker "wave"
-    When "forum-user" navigates to "/social/forum/topics/1"
-    And "forum-user" activates the "sticker-toggle" control
-    Then "forum-user" sees the "sticker-panel" control
-    When "forum-user" activates the "sticker-insert-wave" control
-    And "forum-user" submits the reply
-    Then "forum-user" sees a rendered sticker image for "wave" in the last post
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" owns the sticker "wave"
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    And "e2e-forum" activates the "sticker-toggle" control
+    Then "e2e-forum" sees the "sticker-panel" control
+    When "e2e-forum" activates the "sticker-insert-wave" control
+    And "e2e-forum" submits the reply
+    Then "e2e-forum" sees a rendered sticker image for "wave" in the last post
 
   Scenario: Sticker rendering is capped at 8 per post (extras stay inert text)
-    Given "forum-user" has a seeded session
+    Given "e2e-forum" has a seeded session
     And a topic post containing 12 sticker tokens
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees at most 8 rendered sticker images in that post
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees at most 8 rendered sticker images in that post
 
   # ── voicebox = also audible ─────────────────────────────────────────────────
   Scenario: Read aloud toggles browser speech for a post
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum/topics/1"
-    Then "forum-user" sees the "post-read-aloud" control
-    When "forum-user" activates the "post-read-aloud" control
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum/topics/1"
+    Then "e2e-forum" sees the "post-read-aloud" control
+    When "e2e-forum" activates the "post-read-aloud" control
     Then the "post-read-aloud" control is pressed
-    When "forum-user" activates the "post-read-aloud" control
+    When "e2e-forum" activates the "post-read-aloud" control
     Then the "post-read-aloud" control is not pressed

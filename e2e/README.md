@@ -25,14 +25,14 @@ dark.
 | Feature | Class |
 | --- | --- |
 | `forum/role-gated-surfaces.feature` | USER-SITUATIONAL — ALLOW + DENY + gated helptext (canPost: `forum`/`admin`) |
-| `forum/moderation-and-ownership.feature` | MULTIUSER (author vs forum-mod vs admin) + CROSS-USER (non-owner DENIED edit/delete, two isolated contexts) |
+| `forum/moderation-and-ownership.feature` | MULTIUSER (author vs e2e-forum-mod vs admin) + CROSS-USER (non-owner DENIED edit/delete, two isolated contexts) |
 | `forum/cross-domain-isolation.feature` | CROSS-USER multi-tenant — anonymous floor + per-brand BFF DENY (domain-B → domain-A) |
 | `forum/vn-profile.feature` | VN layer basics — editor entry point, skin/sprite render, sticker insert + 8/post cap, read-aloud toggle, sticker-endpoint fail-soft |
 | `forum/vn-combination.feature` | VN COMBINATION sweep — 5 skins × accent on/off at the post-card boundary, sticker token counts (0/1/8/9-capped/malformed/code-block), full skin × voice editor save matrix asserting the PUT payload, read-aloud exclusivity, VN-lookup-outage fail-soft, Escape/focus-return + sticker-picker keyboard a11y, phone/tablet no-h-scroll + 44px touch targets |
 | `a11y/accessibility.feature` | skip-link → `#main-content`, named landmarks/regions (and no search nav), pagination keyboard reachability + focus restore |
 | `forum/reply-visibility.feature` | MULTIUSER CONSEQUENCE — one user's REAL reply becomes visible to a second identity; interleaved replies keep chronological order |
 | `forum/post-lifecycle.feature` | MULTIUSER CONSEQUENCE — owner edit → `(edited)` marker seen by a second reader; owner delete → gone for both; moderator deletes a victim's post (victim-creates-first) |
-| `forum/moderation-consequence.feature` | MULTIUSER CONSEQUENCE — a moderator lock/unlock adds/removes the author's reply form; bare-mod and plain-user see no lock control |
+| `forum/moderation-consequence.feature` | MULTIUSER CONSEQUENCE — a moderator lock/unlock adds/removes the author's reply form; e2e-mod and e2e-user see no lock control |
 | `forum/create-topic-journey.feature` | MULTIUSER — full create journey (form → POST → navigate) plus cross-user reach: a second identity opens the new topic's page |
 | `forum/vn-cross-user.feature` | MULTIUSER — the author's saved voicebox skin/sprite as rendered in ANOTHER reader's page; the reader's own posts stay `classic` |
 | `forum/profile-embed.feature` | MULTIUSER — author link → the federated user remote's `./profile` fragment; the remote-unreachable error alert |
@@ -90,7 +90,7 @@ against the generator's compose stack at `https://localhost:8488`):
 
 - **This suite's personas are not the ones the generator seeds.** `POST /bff/login`
   answered `401 "The user: hugmesh/<name> doesn't exist"` for `admin`,
-  `forum-mod`, `forum-user`, `forum-user-2`, `bare-mod`, `plain-user` and
+  `e2e-forum-mod`, `e2e-forum`, `e2e-forum-2`, `e2e-mod`, `e2e-user` and
   `superadmin` from this roster, while the
   generator's own personas (`e2e-admin`, `e2e-mod`, `e2e-user`, `e2e-forum`,
   `e2e-superadmin` — `tests/stack/seed-e2e.sh`, `tests/e2e-extra-personas.sh`,

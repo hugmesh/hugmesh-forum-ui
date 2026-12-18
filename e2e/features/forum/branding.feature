@@ -12,7 +12,7 @@ Feature: Forum brand presence (HugMesh by default under Model A)
     Given a clean session
 
   Scenario: The forum header shows the HugMesh brand by default
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    Then "forum-user" sees the forum index heading
-    And "forum-user" sees the forum brand "HugMesh Forum"
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    Then "e2e-forum" sees the forum index heading
+    And "e2e-forum" sees the forum brand "HugMesh Forum"

@@ -14,21 +14,21 @@ Feature: Forum announcements banner publish, see, dismiss persistence (MULTIUSER
     Given a clean session
 
   Scenario: A logged-in forum user sees a published announcement and dismisses it for good
-    Given "forum-user" has a seeded session
-    And "forum-user" publishes a forum announcement titled "Scheduled maintenance"
-    When "forum-user" navigates to "/social/forum"
-    Then "forum-user" sees the announcement banner "Scheduled maintenance"
-    When "forum-user" dismisses the announcement
-    Then "forum-user" sees no announcement banner
-    When "forum-user" reloads
-    Then "forum-user" sees no announcement banner
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" publishes a forum announcement titled "Scheduled maintenance"
+    When "e2e-forum" navigates to "/social/forum"
+    Then "e2e-forum" sees the announcement banner "Scheduled maintenance"
+    When "e2e-forum" dismisses the announcement
+    Then "e2e-forum" sees no announcement banner
+    When "e2e-forum" reloads
+    Then "e2e-forum" sees no announcement banner
 
   Scenario: A pinned (non-dismissible) announcement offers no dismiss control
-    Given "forum-user" has a seeded session
-    And "forum-user" publishes a pinned forum announcement titled "Community guidelines"
-    When "forum-user" navigates to "/social/forum"
-    Then "forum-user" sees the announcement banner "Community guidelines"
-    And the announcement "Community guidelines" has no dismiss control for "forum-user"
+    Given "e2e-forum" has a seeded session
+    And "e2e-forum" publishes a pinned forum announcement titled "Community guidelines"
+    When "e2e-forum" navigates to "/social/forum"
+    Then "e2e-forum" sees the announcement banner "Community guidelines"
+    And the announcement "Community guidelines" has no dismiss control for "e2e-forum"
 
   Scenario: An anonymous visitor sees no announcement banner
     Given "anonymous" is anonymous

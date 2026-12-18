@@ -15,16 +15,16 @@ Feature: Role grant/revoke mid-session via session broadcast (MULTIUSER-REACTIVE
     Given a clean session
 
   Scenario: Revoking the forum role removes the new-topic control without reload
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    Then "forum-user" sees the "forum-new-topic" control
-    When "forum-user" has their roles rewritten to "user"
-    Then "forum-user" does not see the "forum-new-topic" control
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    Then "e2e-forum" sees the "forum-new-topic" control
+    When "e2e-forum" has their roles rewritten to "user"
+    Then "e2e-forum" does not see the "forum-new-topic" control
 
   Scenario: Re-granting the forum role restores the new-topic control without reload
-    Given "forum-user" has a seeded session
-    When "forum-user" navigates to "/social/forum"
-    And "forum-user" has their roles rewritten to "user"
-    Then "forum-user" does not see the "forum-new-topic" control
-    When "forum-user" has their roles rewritten to "user,forum"
-    Then "forum-user" sees the "forum-new-topic" control
+    Given "e2e-forum" has a seeded session
+    When "e2e-forum" navigates to "/social/forum"
+    And "e2e-forum" has their roles rewritten to "user"
+    Then "e2e-forum" does not see the "forum-new-topic" control
+    When "e2e-forum" has their roles rewritten to "user,forum"
+    Then "e2e-forum" sees the "forum-new-topic" control

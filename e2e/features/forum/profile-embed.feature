@@ -14,14 +14,14 @@ Feature: Author profile embed journey (federated user ./profile fragment) (MULTI
     Given a clean session
 
   Scenario: A reader opens an author's profile from a post
-    Given "forum-user-2" is logged in in their own context
-    When "forum-user-2" navigates to "/social/forum/topics/1"
-    And "forum-user-2" opens the author profile on the first post
-    Then the forum profile fragment renders for "forum-user-2"
+    Given "e2e-forum-2" is logged in in their own context
+    When "e2e-forum-2" navigates to "/social/forum/topics/1"
+    And "e2e-forum-2" opens the author profile on the first post
+    Then the forum profile fragment renders for "e2e-forum-2"
 
   Scenario: An unreachable user remote shows the profile error alert
-    Given "forum-user-2" is logged in in their own context
-    And the user profile remote is unreachable for "forum-user-2"
-    When "forum-user-2" navigates to "/social/forum/topics/1"
-    And "forum-user-2" opens the author profile on the first post
-    Then the forum profile error is shown for "forum-user-2"
+    Given "e2e-forum-2" is logged in in their own context
+    And the user profile remote is unreachable for "e2e-forum-2"
+    When "e2e-forum-2" navigates to "/social/forum/topics/1"
+    And "e2e-forum-2" opens the author profile on the first post
+    Then the forum profile error is shown for "e2e-forum-2"
