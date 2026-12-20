@@ -110,3 +110,7 @@ against the generator's compose stack at `https://localhost:8488`):
 
 The `AfterStep` hook in `features/support/fixtures.ts` attaches a PNG of each step to
 the HTML report (`results/html`). Trace and video are kept on failure.
+
+## Seeded sessions against a live gateway
+
+On a live stack, set `E2E_SEED_REAL_SESSION=1`. Each `has a seeded session` step then also signs the persona in through the gateway's `POST /bff/login`, so the page carries a real `bff_` session cookie and can load the remotes the gateway serves only to a signed-in request (hugmesh-generator#618). It uses the same password variables as a full login. Leave it unset for the offline runs, which need no BFF.
