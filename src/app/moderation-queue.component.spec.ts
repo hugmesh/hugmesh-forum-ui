@@ -47,10 +47,19 @@ describe('ModerationQueueComponent', () => {
   function q(testid: string): HTMLElement | null {
     return el().querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   }
+  /** Let every pending promise chain finish (the page awaits the count, then the
+   *  list, then each decision in turn), then render. A macrotask runs only once the
+   *  microtask queue is empty, so two rounds cover every await in the component. */
+  async function flush() {
+    for (let i = 0; i < 2; i++) {
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r));
+      fixture.detectChanges();
+    }
+  }
   async function render() {
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await flush();
   }
 
   it('shows the queue depth to a forum moderator', async () => {
@@ -94,8 +103,7 @@ describe('ModerationQueueComponent', () => {
     expect(q('mod-queue-loading')!.getAttribute('role')).toBe('status');
     expect(q('mod-queue-count')).toBeNull();
     resolve(depth());
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await flush();
     expect(q('mod-queue-loading')).toBeNull();
     expect(q('mod-queue-count')).not.toBeNull();
   });
@@ -131,8 +139,7 @@ describe('ModerationQueueComponent', () => {
 
     forum.getModerationQueueDepth.and.resolveTo(depth({ depth: 2 }));
     q('mod-queue-refresh')!.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await flush();
     expect(forum.getModerationQueueDepth).toHaveBeenCalledTimes(2);
     expect(q('mod-queue-step-up')).toBeNull();
     expect(q('mod-queue-count')!.textContent).toContain('2 posts');
@@ -162,8 +169,7 @@ describe('ModerationQueueComponent', () => {
   // ── the queued posts: list, approve, reject, bulk (forum-ui#23) ──────
 
   async function settle() {
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await flush();
   }
 
   it('lists the queued posts with a link to each topic', async () => {
