@@ -95,6 +95,20 @@ export interface ModerationQueueDepth {
   readonly available: boolean;
 }
 
+/** One queued post awaiting a moderator's approve/reject, as the BFF's
+ *  `GET /bff/forum/moderation/queue/items` returns it (ForumDto.QueueItem). */
+export interface QueuedPost {
+  readonly id: string;
+  readonly topicId: number;
+  readonly authorSubject: string;
+  readonly excerpt: string;
+  readonly state: string;
+  readonly createdAt: string | null;
+}
+
+/** What a moderator can do with a queued post. */
+export type QueueDecision = 'approve' | 'reject';
+
 export interface PageQuery {
   page?: number;
   pageSize?: number;
@@ -388,7 +402,7 @@ export class ForumService {
    * Read the moderation queue DEPTH (GET /bff/forum/moderation/queue, delegated to
    * the generated {@link GenForumModerationService}). That moderator-reachable
    * endpoint returns only `{queueDepth, source}` — a count, not the queued posts
-   * (the per-post list is the ADMIN-only `/bff/forum/admin/**` seam).
+   * (the posts themselves come from {@link listModerationQueue}).
    *
    * <p>`available` is false when the count cannot be trusted as "nothing is
    * waiting": the BFF reports `source: "degraded"` with `queueDepth: 0` when the
@@ -411,6 +425,58 @@ export class ForumService {
         const available = depth !== null && source !== '' && source !== 'degraded';
         return { depth: available ? depth : null, source, available };
       })
+      .catch((e: unknown) => {
+        throw toStepUpError(e) ?? e;
+      });
+  }
+
+  /**
+   * The queued posts themselves (GET /bff/forum/moderation/queue/items, delegated to
+   * the generated {@link GenForumModerationService}). Same gate as the depth read:
+   * ADMIN, or MOD and FORUM. The BFF answers `{queue: [...]}`, and an empty list when
+   * the phpBB seam is dark, so the page reads the depth first and shows "unavailable"
+   * from it rather than an empty list. Rows without an id are dropped.
+   *
+   * <p>Step-up: same mapping as {@link getModerationQueueDepth}.
+   */
+  listModerationQueue(): Promise<QueuedPost[]> {
+    return this.genMod
+      .listForumModerationQueueItems()
+      .then((r) => {
+        const raw = (r as { queue?: unknown }).queue;
+        if (!Array.isArray(raw)) return [];
+        return raw
+          .map((x) => x as Record<string, unknown>)
+          .filter((x) => x && (typeof x['id'] === 'string' || typeof x['id'] === 'number'))
+          .map((x) => ({
+            id: String(x['id']),
+            topicId: typeof x['topicId'] === 'number' ? x['topicId'] : Number(x['topicId']) || 0,
+            authorSubject: typeof x['authorSubject'] === 'string' ? x['authorSubject'] : '',
+            excerpt: typeof x['excerpt'] === 'string' ? x['excerpt'] : '',
+            state: typeof x['state'] === 'string' ? x['state'] : '',
+            createdAt: typeof x['createdAt'] === 'string' ? x['createdAt'] : null,
+          }));
+      })
+      .catch((e: unknown) => {
+        throw toStepUpError(e) ?? e;
+      });
+  }
+
+  /**
+   * Approve or reject one queued post (POST /bff/forum/moderation/queue/{id}/approve
+   * or /reject). The BFF re-checks the moderator gate and audits the decision.
+   *
+   * <p>Step-up: same mapping as {@link moderateTopic}.
+   *
+   * @param id - The queued post's id, as {@link listModerationQueue} returned it.
+   * @param decision - `'approve'` publishes the post; `'reject'` removes it from the queue.
+   */
+  decideQueuedPost(id: string, decision: QueueDecision): Promise<void> {
+    const call = decision === 'approve'
+      ? this.genMod.approveForumModerationQueuedPost({ id })
+      : this.genMod.rejectForumModerationQueuedPost({ id });
+    return call
+      .then(() => undefined)
       .catch((e: unknown) => {
         throw toStepUpError(e) ?? e;
       });

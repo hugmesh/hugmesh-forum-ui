@@ -51,7 +51,15 @@ export type { ListForumAdminModerationQueue$Params as ListForumAdminModerationQu
 export { listForumAdminModerationQueue as listForumAdminModerationQueue } from './fn/forum-admin/list-forum-admin-moderation-queue';
 export type { GetForumAuditTrail$Params as GetForumAuditTrail$Params } from './fn/forum-admin/get-forum-audit-trail';
 export { getForumAuditTrail as getForumAuditTrail } from './fn/forum-admin/get-forum-audit-trail';
+export type { SendSystemPrivateMessage$Params as SendSystemPrivateMessage$Params } from './fn/forum-system/send-system-private-message';
+export { sendSystemPrivateMessage as sendSystemPrivateMessage } from './fn/forum-system/send-system-private-message';
 export type { ModerateForumTopic$Params as ModerateForumTopic$Params } from './fn/forum-moderation/moderate-forum-topic';
 export { moderateForumTopic as moderateForumTopic } from './fn/forum-moderation/moderate-forum-topic';
+export type { RejectForumModerationQueuedPost$Params as RejectForumModerationQueuedPost$Params } from './fn/forum-moderation/reject-forum-moderation-queued-post';
+export { rejectForumModerationQueuedPost as rejectForumModerationQueuedPost } from './fn/forum-moderation/reject-forum-moderation-queued-post';
+export type { ApproveForumModerationQueuedPost$Params as ApproveForumModerationQueuedPost$Params } from './fn/forum-moderation/approve-forum-moderation-queued-post';
+export { approveForumModerationQueuedPost as approveForumModerationQueuedPost } from './fn/forum-moderation/approve-forum-moderation-queued-post';
 export type { ViewForumModerationQueue$Params as ViewForumModerationQueue$Params } from './fn/forum-moderation/view-forum-moderation-queue';
 export { viewForumModerationQueue as viewForumModerationQueue } from './fn/forum-moderation/view-forum-moderation-queue';
+export type { ListForumModerationQueueItems$Params as ListForumModerationQueueItems$Params } from './fn/forum-moderation/list-forum-moderation-queue-items';
+export { listForumModerationQueueItems as listForumModerationQueueItems } from './fn/forum-moderation/list-forum-moderation-queue-items';

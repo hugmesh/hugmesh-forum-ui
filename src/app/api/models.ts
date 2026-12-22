@@ -11,6 +11,7 @@ export type { GroupBody } from './models/group-body';
 export type { InstallBody } from './models/install-body';
 export type { ModerationAction } from './models/moderation-action';
 export type { Stats } from './models/stats';
+export type { SystemPrivateMessage } from './models/system-private-message';
 export type { UpdateVnProfile } from './models/update-vn-profile';
 export type { VnLookupRequest } from './models/vn-lookup-request';
 export type { VnLookupResponse } from './models/vn-lookup-response';

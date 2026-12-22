@@ -9,14 +9,20 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { approveForumModerationQueuedPost } from '../fn/forum-moderation/approve-forum-moderation-queued-post';
+import { ApproveForumModerationQueuedPost$Params } from '../fn/forum-moderation/approve-forum-moderation-queued-post';
+import { listForumModerationQueueItems } from '../fn/forum-moderation/list-forum-moderation-queue-items';
+import { ListForumModerationQueueItems$Params } from '../fn/forum-moderation/list-forum-moderation-queue-items';
 import { moderateForumTopic } from '../fn/forum-moderation/moderate-forum-topic';
 import { ModerateForumTopic$Params } from '../fn/forum-moderation/moderate-forum-topic';
+import { rejectForumModerationQueuedPost } from '../fn/forum-moderation/reject-forum-moderation-queued-post';
+import { RejectForumModerationQueuedPost$Params } from '../fn/forum-moderation/reject-forum-moderation-queued-post';
 import { viewForumModerationQueue } from '../fn/forum-moderation/view-forum-moderation-queue';
 import { ViewForumModerationQueue$Params } from '../fn/forum-moderation/view-forum-moderation-queue';
 
 
 /**
- * MOD+FORUM (or ADMIN) moderation: hide/delete any post, lock threads, view the moderation queue. AND-of-MOD+FORUM (not hasAnyRole).
+ * MOD+FORUM (or ADMIN) moderation: hide/delete any post, lock threads, view the moderation queue, approve or reject queued posts. AND-of-MOD+FORUM (not hasAnyRole).
  */
 @Injectable({ providedIn: 'root' })
 export class ForumModerationService extends BaseService {
@@ -69,6 +75,96 @@ export class ForumModerationService extends BaseService {
 } => r.body);
   }
 
+  /** Path part for operation `rejectForumModerationQueuedPost()` */
+  static readonly RejectForumModerationQueuedPostPath = '/bff/forum/moderation/queue/{id}/reject';
+
+  /**
+   * Reject a queued post (MOD+FORUM or ADMIN; audited).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `rejectForumModerationQueuedPost()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rejectForumModerationQueuedPost$Response(params: RejectForumModerationQueuedPost$Params, context?: HttpContext): Promise<StrictHttpResponse<{
+[key: string]: {
+};
+}>> {
+    const obs = rejectForumModerationQueuedPost(this.http, this.rootUrl, params, context);
+    return firstValueFrom(obs);
+  }
+
+  /**
+   * Reject a queued post (MOD+FORUM or ADMIN; audited).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `rejectForumModerationQueuedPost$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  rejectForumModerationQueuedPost(params: RejectForumModerationQueuedPost$Params, context?: HttpContext): Promise<{
+[key: string]: {
+};
+}> {
+    const resp = this.rejectForumModerationQueuedPost$Response(params, context);
+    return resp.then((r: StrictHttpResponse<{
+[key: string]: {
+};
+}>): {
+[key: string]: {
+};
+} => r.body);
+  }
+
+  /** Path part for operation `approveForumModerationQueuedPost()` */
+  static readonly ApproveForumModerationQueuedPostPath = '/bff/forum/moderation/queue/{id}/approve';
+
+  /**
+   * Approve a queued post (MOD+FORUM or ADMIN; audited).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `approveForumModerationQueuedPost()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  approveForumModerationQueuedPost$Response(params: ApproveForumModerationQueuedPost$Params, context?: HttpContext): Promise<StrictHttpResponse<{
+[key: string]: {
+};
+}>> {
+    const obs = approveForumModerationQueuedPost(this.http, this.rootUrl, params, context);
+    return firstValueFrom(obs);
+  }
+
+  /**
+   * Approve a queued post (MOD+FORUM or ADMIN; audited).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `approveForumModerationQueuedPost$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  approveForumModerationQueuedPost(params: ApproveForumModerationQueuedPost$Params, context?: HttpContext): Promise<{
+[key: string]: {
+};
+}> {
+    const resp = this.approveForumModerationQueuedPost$Response(params, context);
+    return resp.then((r: StrictHttpResponse<{
+[key: string]: {
+};
+}>): {
+[key: string]: {
+};
+} => r.body);
+  }
+
   /** Path part for operation `viewForumModerationQueue()` */
   static readonly ViewForumModerationQueuePath = '/bff/forum/moderation/queue';
 
@@ -105,6 +201,51 @@ export class ForumModerationService extends BaseService {
 };
 }> {
     const resp = this.viewForumModerationQueue$Response(params, context);
+    return resp.then((r: StrictHttpResponse<{
+[key: string]: {
+};
+}>): {
+[key: string]: {
+};
+} => r.body);
+  }
+
+  /** Path part for operation `listForumModerationQueueItems()` */
+  static readonly ListForumModerationQueueItemsPath = '/bff/forum/moderation/queue/items';
+
+  /**
+   * List the queued posts awaiting approve/reject (MOD+FORUM or ADMIN; empty when seam dark).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listForumModerationQueueItems()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listForumModerationQueueItems$Response(params?: ListForumModerationQueueItems$Params, context?: HttpContext): Promise<StrictHttpResponse<{
+[key: string]: {
+};
+}>> {
+    const obs = listForumModerationQueueItems(this.http, this.rootUrl, params, context);
+    return firstValueFrom(obs);
+  }
+
+  /**
+   * List the queued posts awaiting approve/reject (MOD+FORUM or ADMIN; empty when seam dark).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listForumModerationQueueItems$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listForumModerationQueueItems(params?: ListForumModerationQueueItems$Params, context?: HttpContext): Promise<{
+[key: string]: {
+};
+}> {
+    const resp = this.listForumModerationQueueItems$Response(params, context);
     return resp.then((r: StrictHttpResponse<{
 [key: string]: {
 };

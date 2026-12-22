@@ -14,7 +14,7 @@ import { ForumCategoriesAdminComponent } from './forum-categories-admin.componen
  *  - categories/:id   TopicsList (paginated topics in a category)
  *  - topics/:id       TopicDetail (the topic + replies + inline reply form)
  *  - create-topic     CreateTopic (gated to forum-role / admin)
- *  - moderation       ModerationQueue (queue depth; the page itself gates on canModerate)
+ *  - moderation       ModerationQueue (count, queued posts, approve/reject; gates on canModerate)
  *  - admin/categories ForumCategoriesAdmin (ADMIN: list + create categories)
  *  - profile/:subject FORUM PROFILE — embeds OUR federated user-profile fragment
  *                     for the poster (NOT a phpBB profile/memberlist page). */

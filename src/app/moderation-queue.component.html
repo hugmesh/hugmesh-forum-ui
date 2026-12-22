@@ -26,13 +26,112 @@
     <p class="forum-error" data-testid="mod-queue-error" role="alert">{{ error() }}</p>
   } @else if (queue(); as q) {
     @if (q.available) {
-      <p class="queue__count" data-testid="mod-queue-count" role="status">
+      <p class="queue__count" data-testid="mod-queue-count" role="status" aria-live="polite">
         <strong>{{ q.depth }}</strong> {{ q.depth === 1 ? 'post is' : 'posts are' }} waiting for review.
       </p>
     } @else {
       <p class="forum-muted" data-testid="mod-queue-unavailable" role="status">
         The queue count is unavailable right now. This is not the same as an empty queue.
       </p>
+    }
+
+    @if (listError()) {
+      <p class="forum-error" data-testid="mod-queue-list-error" role="alert">{{ listError() }}</p>
+    }
+
+    @if (items().length > 0) {
+      <div class="queue__bulk" role="group" aria-label="Decide on the selected posts" data-testid="mod-queue-bulk">
+        <label class="queue__check">
+          <input
+            type="checkbox"
+            data-testid="mod-queue-select-all"
+            [checked]="allSelected()"
+            [disabled]="busy()"
+            (change)="toggleAll($any($event.target).checked)"
+          />
+          Select all
+        </label>
+        <button
+          type="button"
+          class="forum-btn"
+          data-testid="mod-queue-approve-selected"
+          [disabled]="busy() || selectedCount() === 0"
+          (click)="approve()"
+        >Approve selected ({{ selectedCount() }})</button>
+        <button
+          type="button"
+          class="forum-btn forum-btn--ghost"
+          data-testid="mod-queue-reject-selected"
+          [disabled]="busy() || selectedCount() === 0"
+          (click)="askReject()"
+        >Reject selected ({{ selectedCount() }})</button>
+      </div>
+
+      <ul class="queue__list" aria-label="Queued posts" data-testid="mod-queue-list">
+        @for (p of items(); track p.id) {
+          <li class="queue__item" [attr.data-queued-id]="p.id">
+            <label class="queue__check">
+              <input
+                type="checkbox"
+                [attr.data-testid]="'mod-queue-select-' + p.id"
+                [checked]="isSelected(p.id)"
+                [disabled]="busy()"
+                (change)="toggle(p.id, $any($event.target).checked)"
+              />
+              <span class="sr">Select queued post {{ p.id }}</span>
+            </label>
+            <div class="queue__body">
+              <p class="queue__excerpt">{{ p.excerpt || '(no text)' }}</p>
+              <p class="forum-muted queue__meta">
+                @if (p.createdAt) {
+                  <time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'medium' }}</time> ·
+                }
+                <a [routerLink]="['../topics', p.topicId]" [attr.data-testid]="'mod-queue-topic-' + p.id">Open the topic</a>
+              </p>
+            </div>
+            <div class="queue__item-actions">
+              <button
+                type="button"
+                class="forum-btn"
+                [attr.data-testid]="'mod-queue-approve-' + p.id"
+                [attr.aria-label]="'Approve queued post ' + p.id"
+                [disabled]="busy()"
+                (click)="approve(p.id)"
+              >Approve</button>
+              <button
+                type="button"
+                class="forum-btn forum-btn--ghost"
+                [attr.data-testid]="'mod-queue-reject-' + p.id"
+                [attr.aria-label]="'Reject queued post ' + p.id"
+                [disabled]="busy()"
+                (click)="askReject(p.id)"
+              >Reject</button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (q.available && q.depth === 0) {
+      <p class="forum-muted" data-testid="mod-queue-empty" role="status">Nothing is waiting for review.</p>
+    } @else if (q.available && !listError()) {
+      <p class="forum-muted" data-testid="mod-queue-list-unavailable" role="status">
+        The queued posts cannot be listed right now. Check again in a moment.
+      </p>
+    }
+
+    @if (confirmingReject(); as ids) {
+      <div class="queue__confirm" role="group" aria-label="Confirm rejecting posts" data-testid="mod-queue-reject-confirm">
+        <span>Reject {{ ids.length }} {{ ids.length === 1 ? 'post' : 'posts' }}? A rejected post is not published.</span>
+        <button type="button" class="forum-btn" data-testid="mod-queue-reject-yes" [disabled]="busy()" (click)="confirmReject()">Yes, reject</button>
+        <button type="button" class="forum-btn forum-btn--ghost" data-testid="mod-queue-reject-cancel" (click)="cancelReject()">Cancel</button>
+      </div>
+    }
+
+    @if (outcome()) {
+      @if (outcomeIsError()) {
+        <p class="forum-error" data-testid="mod-queue-outcome" role="alert">{{ outcome() }}</p>
+      } @else {
+        <p class="forum-muted" data-testid="mod-queue-outcome" role="status" aria-live="polite">{{ outcome() }}</p>
+      }
     }
   }
 
@@ -41,7 +140,7 @@
       type="button"
       class="forum-btn forum-btn--ghost"
       data-testid="mod-queue-refresh"
-      [disabled]="loading()"
+      [disabled]="loading() || busy()"
       (click)="load()"
     >Check again</button>
   </div>

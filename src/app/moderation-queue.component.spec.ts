@@ -3,11 +3,15 @@ import { Router, provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 
 import { ModerationQueueComponent } from './moderation-queue.component';
-import { ForumService, ModerationQueueDepth } from './forum.service';
+import { ForumService, ModerationQueueDepth, QueuedPost } from './forum.service';
 import { MFA_CHALLENGE_ROUTE, StepUpRequiredError } from './step-up';
 
 function depth(over: Partial<ModerationQueueDepth> = {}): ModerationQueueDepth {
   return { depth: 3, source: 'phpbb', available: true, ...over };
+}
+
+function post(id: string, over: Partial<QueuedPost> = {}): QueuedPost {
+  return { id, topicId: 7, authorSubject: 'sub-2', excerpt: `post ${id}`, state: 'pending', createdAt: null, ...over };
 }
 
 describe('ModerationQueueComponent', () => {
@@ -17,10 +21,16 @@ describe('ModerationQueueComponent', () => {
   const canModerate = signal(false);
 
   beforeEach(async () => {
-    forum = jasmine.createSpyObj<ForumService>('ForumService', ['getModerationQueueDepth']);
+    forum = jasmine.createSpyObj<ForumService>('ForumService', [
+      'getModerationQueueDepth',
+      'listModerationQueue',
+      'decideQueuedPost',
+    ]);
     (forum as unknown as { canModerate: typeof canModerate }).canModerate = canModerate;
     canModerate.set(true);
     forum.getModerationQueueDepth.and.resolveTo(depth());
+    forum.listModerationQueue.and.resolveTo([post('1'), post('2'), post('3')]);
+    forum.decideQueuedPost.and.resolveTo();
 
     await TestBed.configureTestingModule({
       imports: [ModerationQueueComponent],
@@ -147,5 +157,157 @@ describe('ModerationQueueComponent', () => {
     expect(forum.getModerationQueueDepth).toHaveBeenCalledTimes(1);
     expect(q('mod-queue-gated')).toBeNull();
     expect(q('mod-queue-count')).not.toBeNull();
+  });
+
+  // ── the queued posts: list, approve, reject, bulk (forum-ui#23) ──────
+
+  async function settle() {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('lists the queued posts with a link to each topic', async () => {
+    forum.listModerationQueue.and.resolveTo([post('41', { topicId: 9, excerpt: 'hello there' })]);
+    forum.getModerationQueueDepth.and.resolveTo(depth({ depth: 1 }));
+    await render();
+    expect(forum.listModerationQueue).toHaveBeenCalledTimes(1);
+    const list = q('mod-queue-list')!;
+    expect(list.getAttribute('aria-label')).toBe('Queued posts');
+    expect(list.textContent).toContain('hello there');
+    expect(q('mod-queue-topic-41')!.getAttribute('href')).toContain('topics/9');
+  });
+
+  it('does not ask for the list when the count is zero, and says the queue is empty', async () => {
+    forum.getModerationQueueDepth.and.resolveTo(depth({ depth: 0 }));
+    await render();
+    expect(forum.listModerationQueue).not.toHaveBeenCalled();
+    expect(q('mod-queue-empty')!.getAttribute('role')).toBe('status');
+  });
+
+  it('does not ask for the list when the count is unavailable', async () => {
+    forum.getModerationQueueDepth.and.resolveTo({ depth: null, source: 'degraded', available: false });
+    await render();
+    expect(forum.listModerationQueue).not.toHaveBeenCalled();
+    expect(q('mod-queue-list')).toBeNull();
+    expect(q('mod-queue-empty')).toBeNull();
+  });
+
+  it('says the posts cannot be listed when the count is above zero but the list is empty', async () => {
+    forum.listModerationQueue.and.resolveTo([]);
+    await render();
+    expect(q('mod-queue-list-unavailable')!.getAttribute('role')).toBe('status');
+    expect(q('mod-queue-empty')).toBeNull();
+  });
+
+  it('shows a list error in a role=alert and keeps the count', async () => {
+    forum.listModerationQueue.and.rejectWith(new Error('GET failed: 500'));
+    await render();
+    expect(q('mod-queue-list-error')!.getAttribute('role')).toBe('alert');
+    expect(q('mod-queue-count')).not.toBeNull();
+  });
+
+  it('offers the MFA challenge when the list read needs step-up', async () => {
+    forum.listModerationQueue.and.rejectWith(
+      new StepUpRequiredError({ retryHeader: 'X-Forum-StepUp', via: 'signal' }, 403, 'requires step-up'),
+    );
+    await render();
+    expect(q('mod-queue-step-up')).not.toBeNull();
+  });
+
+  it('approves one post from its row, removes it and lowers the count', async () => {
+    await render();
+    q('mod-queue-approve-2')!.click();
+    await settle();
+    expect(forum.decideQueuedPost).toHaveBeenCalledOnceWith('2', 'approve');
+    expect(el().querySelector('[data-queued-id="2"]')).toBeNull();
+    expect(q('mod-queue-count')!.textContent).toContain('2 posts are waiting');
+    const outcome = q('mod-queue-outcome')!;
+    expect(outcome.getAttribute('role')).toBe('status');
+    expect(outcome.textContent).toContain('Approved 1 post.');
+  });
+
+  it('asks before rejecting, and Cancel sends nothing', async () => {
+    await render();
+    q('mod-queue-reject-1')!.click();
+    fixture.detectChanges();
+    const prompt = q('mod-queue-reject-confirm')!;
+    expect(prompt.getAttribute('role')).toBe('group');
+    expect(prompt.textContent).toContain('Reject 1 post?');
+    expect(forum.decideQueuedPost).not.toHaveBeenCalled();
+
+    q('mod-queue-reject-cancel')!.click();
+    fixture.detectChanges();
+    expect(q('mod-queue-reject-confirm')).toBeNull();
+    expect(forum.decideQueuedPost).not.toHaveBeenCalled();
+  });
+
+  it('rejects one post after the confirmation', async () => {
+    await render();
+    q('mod-queue-reject-1')!.click();
+    fixture.detectChanges();
+    q('mod-queue-reject-yes')!.click();
+    await settle();
+    expect(forum.decideQueuedPost).toHaveBeenCalledOnceWith('1', 'reject');
+    expect(el().querySelector('[data-queued-id="1"]')).toBeNull();
+    expect(q('mod-queue-outcome')!.textContent).toContain('Rejected 1 post.');
+  });
+
+  it('bulk-approves the selected posts and leaves the rest', async () => {
+    await render();
+    const approveSel = q('mod-queue-approve-selected') as HTMLButtonElement;
+    expect(approveSel.disabled).toBeTrue();
+    (q('mod-queue-select-1') as HTMLInputElement).click();
+    (q('mod-queue-select-3') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(approveSel.disabled).toBeFalse();
+    expect(approveSel.textContent).toContain('(2)');
+    approveSel.click();
+    await settle();
+    expect(forum.decideQueuedPost.calls.allArgs()).toEqual([['1', 'approve'], ['3', 'approve']]);
+    expect(el().querySelector('[data-queued-id="2"]')).not.toBeNull();
+    expect(q('mod-queue-outcome')!.textContent).toContain('Approved 2 posts.');
+  });
+
+  it('select all then bulk reject asks once for every post', async () => {
+    await render();
+    (q('mod-queue-select-all') as HTMLInputElement).click();
+    fixture.detectChanges();
+    q('mod-queue-reject-selected')!.click();
+    fixture.detectChanges();
+    expect(q('mod-queue-reject-confirm')!.textContent).toContain('Reject 3 posts?');
+    q('mod-queue-reject-yes')!.click();
+    await settle();
+    expect(forum.decideQueuedPost).toHaveBeenCalledTimes(3);
+    expect(q('mod-queue-list')).toBeNull();
+    expect(q('mod-queue-empty')).not.toBeNull();
+  });
+
+  it('reports a partial failure in a role=alert and keeps the failed post', async () => {
+    forum.decideQueuedPost.and.callFake((id: string) =>
+      id === '2' ? Promise.reject(new Error('POST failed: 500')) : Promise.resolve(),
+    );
+    await render();
+    (q('mod-queue-select-all') as HTMLInputElement).click();
+    fixture.detectChanges();
+    q('mod-queue-approve-selected')!.click();
+    await settle();
+    const outcome = q('mod-queue-outcome')!;
+    expect(outcome.getAttribute('role')).toBe('alert');
+    expect(outcome.textContent).toContain('Approved 2 posts.');
+    expect(outcome.textContent).toContain('1 post could not be approved');
+    expect(el().querySelector('[data-queued-id="2"]')).not.toBeNull();
+  });
+
+  it('stops and offers the MFA challenge when a decision needs step-up', async () => {
+    forum.decideQueuedPost.and.rejectWith(
+      new StepUpRequiredError({ retryHeader: 'X-Forum-StepUp', via: 'signal' }, 403, 'requires step-up'),
+    );
+    await render();
+    (q('mod-queue-select-all') as HTMLInputElement).click();
+    fixture.detectChanges();
+    q('mod-queue-approve-selected')!.click();
+    await settle();
+    expect(forum.decideQueuedPost).toHaveBeenCalledTimes(1);
+    expect(q('mod-queue-step-up')).not.toBeNull();
   });
 });
