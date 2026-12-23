@@ -349,6 +349,68 @@ describe('ForumService', () => {
     expect(isStepUpRequiredError(e)).toBeFalse();
   });
 
+  // ── queued posts (GET /bff/forum/moderation/queue/items, POST .../{id}/approve|reject) ──
+  it('listModerationQueue unwraps the {queue} envelope into QueuedPost rows', async () => {
+    const result = service.listModerationQueue();
+    const req = httpMock.expectOne('/bff/forum/moderation/queue/items');
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      queue: [
+        { id: '41', topicId: 7, authorSubject: 'sub-2', excerpt: 'hello', state: 'pending', createdAt: '2026-12-22T10:00:00Z' },
+        { id: 42, topicId: '8', excerpt: 'second' },
+        { topicId: 9, excerpt: 'no id, dropped' },
+      ],
+    });
+    expect(await result).toEqual([
+      { id: '41', topicId: 7, authorSubject: 'sub-2', excerpt: 'hello', state: 'pending', createdAt: '2026-12-22T10:00:00Z' },
+      { id: '42', topicId: 8, authorSubject: '', excerpt: 'second', state: '', createdAt: null },
+    ]);
+  });
+
+  it('listModerationQueue answers an empty list for a missing or malformed envelope', async () => {
+    const none = service.listModerationQueue();
+    httpMock.expectOne('/bff/forum/moderation/queue/items').flush({});
+    expect(await none).toEqual([]);
+  });
+
+  it('listModerationQueue maps a step-up 403 to a StepUpRequiredError', async () => {
+    const result = service.listModerationQueue();
+    httpMock.expectOne('/bff/forum/moderation/queue/items').flush(
+      '',
+      { status: 403, statusText: 'Forbidden', headers: { [STEP_UP_SIGNAL_HEADER]: 'X-Forum-StepUp' } },
+    );
+    expect(await rejection(result)).toBeInstanceOf(StepUpRequiredError);
+  });
+
+  it('decideQueuedPost posts approve and reject to the moderator routes', async () => {
+    const approve = service.decideQueuedPost('41', 'approve');
+    const a = httpMock.expectOne('/bff/forum/moderation/queue/41/approve');
+    expect(a.request.method).toBe('POST');
+    a.flush({ moderated: '41', action: 'approve' });
+    await approve;
+
+    const reject = service.decideQueuedPost('42', 'reject');
+    const r = httpMock.expectOne('/bff/forum/moderation/queue/42/reject');
+    expect(r.request.method).toBe('POST');
+    r.flush({ moderated: '42', action: 'reject' });
+    await reject;
+  });
+
+  it('decideQueuedPost rethrows an ordinary 403 untouched and maps a step-up 403', async () => {
+    const plain = service.decideQueuedPost('41', 'approve');
+    httpMock.expectOne('/bff/forum/moderation/queue/41/approve').flush('', { status: 403, statusText: 'Forbidden' });
+    const e = await rejection(plain);
+    expect(e).toBeInstanceOf(HttpErrorResponse);
+    expect(isStepUpRequiredError(e)).toBeFalse();
+
+    const stepUp = service.decideQueuedPost('41', 'reject');
+    httpMock.expectOne('/bff/forum/moderation/queue/41/reject').flush(
+      '',
+      { status: 403, statusText: 'Forbidden', headers: { [STEP_UP_SIGNAL_HEADER]: 'X-Forum-StepUp' } },
+    );
+    expect(await rejection(stepUp)).toBeInstanceOf(StepUpRequiredError);
+  });
+
   // ── role-responsive gates (defence-in-depth; BFF is the real gate) ──
   it('canPost is false for a plain user without the forum role', () => {
     session.set(makeSession({ roles: ['user'] }));

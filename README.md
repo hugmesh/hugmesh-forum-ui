@@ -490,12 +490,14 @@ An author with no profile, or any lookup error, renders as a plain post.
 
 - `ForumService.canModerate` drives the per-post edit/delete controls, the topic
   lock/unlock control, and the `moderation` page (linked from the forum index for
-  moderators), which shows how many posts are waiting for review. That page is a
-  count only: the moderator-reachable endpoint (`GET /bff/forum/moderation/queue`)
-  returns `{queueDepth, source}`, and the page reports a degraded source as
-  "unavailable" rather than as zero. Still planned: the per-post queue list and
-  bulk approve/reject. Both need a moderator-readable list and approve/reject on
-  the forum BFF first; today those are ADMIN-only there.
+  moderators). That page shows how many posts are waiting for review
+  (`GET /bff/forum/moderation/queue`, a degraded source is shown as "unavailable",
+  never as zero), lists the queued posts with a link to each topic
+  (`GET /bff/forum/moderation/queue/items`), and approves or rejects them one at a
+  time or as a selection (`POST /bff/forum/moderation/queue/{id}/approve|reject`).
+  Reject asks for a confirmation first. The BFF gates all of it on ADMIN, or MOD and
+  FORUM, and audits each decision. A final check against a live mesh is still a
+  manual step, and it needs a forum-api release with the moderator queue routes.
 - Platform-wide SSO end-to-end verification is in progress. This remote's half is
   done: it renders no login form, holds no bearer token, and authenticates only
   through the HttpOnly session cookie (see [Auth & token

@@ -4,4 +4,5 @@
 export { ForumVnProfileService } from './services/forum-vn-profile.service';
 export { ForumService } from './services/forum.service';
 export { ForumAdminService } from './services/forum-admin.service';
+export { ForumSystemService } from './services/forum-system.service';
 export { ForumModerationService } from './services/forum-moderation.service';

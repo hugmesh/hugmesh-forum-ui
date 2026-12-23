@@ -6,18 +6,20 @@
     "version" : "0.1.0"
   },
   "servers" : [ {
-    "url" : "",
-    "description" : "Generated server url"
+    "url" : ""
   } ],
   "tags" : [ {
-    "name" : "ForumModeration",
-    "description" : "MOD+FORUM (or ADMIN) moderation: hide/delete any post, lock threads, view the moderation queue. AND-of-MOD+FORUM (not hasAnyRole)."
+    "name" : "ForumSystem",
+    "description" : "@system machine seam (admin-bff notifications): send a phpBB private message from the @system account. ROLE_SYSTEM only."
   }, {
     "name" : "ForumAdmin",
     "description" : "ADMIN-only forum console seam (admin-bff calls this): ban/unban, group assign, stats, audit, style/extension install."
   }, {
     "name" : "Forum",
     "description" : "Authenticated forum surface wrapping headless phpBB: categories, topics, replies, and owner-scoped edit/delete. ROLE_FORUM (or ROLE_ADMIN)."
+  }, {
+    "name" : "ForumModeration",
+    "description" : "MOD+FORUM (or ADMIN) moderation: hide/delete any post, lock threads, view the moderation queue, approve or reject queued posts. AND-of-MOD+FORUM (not hasAnyRole)."
   }, {
     "name" : "ForumVnProfile",
     "description" : "Visual-novel reading-mode profiles: the caller's own sticker/character-image/voicebox presentation (GET/PUT /me, never 404 — defaults are synthesized) and the batched author lookup (1..50 subjects). Authenticated; no forum role required."
@@ -95,7 +97,7 @@
         },
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Post edited",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -106,6 +108,34 @@
                 }
               }
             }
+          },
+          "202" : {
+            "description" : "Pending — phpBB extension stub-seam is dark (ownership unverifiable; nothing written)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation failed"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not the post owner and lacks ROLE_ADMIN"
+          },
+          "404" : {
+            "description" : "Post not found or seam degraded"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       },
@@ -124,7 +154,7 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Post deleted",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -135,6 +165,18 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not the post owner and lacks ROLE_ADMIN"
+          },
+          "404" : {
+            "description" : "Post not found or seam degraded"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -167,7 +209,19 @@
             }
           },
           "200" : {
-            "description" : "OK"
+            "description" : "Group membership synced"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "404" : {
+            "description" : "Target user not found"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       },
@@ -195,20 +249,20 @@
         },
         "responses" : {
           "400" : {
-            "description" : "Bad Request",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "object",
-                  "additionalProperties" : {
-                    "type" : "object"
-                  }
-                }
-              }
-            }
+            "description" : "Unknown ForumGroup name",
+            "content" : { }
           },
           "200" : {
-            "description" : "OK"
+            "description" : "Group assigned"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -258,7 +312,7 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Topic list returned",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -269,6 +323,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_FORUM or ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       },
@@ -288,7 +351,7 @@
         },
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Topic created",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -299,6 +362,31 @@
                 }
               }
             }
+          },
+          "202" : {
+            "description" : "Pending — phpBB extension stub-seam is dark",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation failed — missing/invalid field"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_FORUM or ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -329,7 +417,7 @@
         },
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Reply created",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -337,6 +425,148 @@
                   "additionalProperties" : {
                     "type" : "object"
                   }
+                }
+              }
+            }
+          },
+          "202" : {
+            "description" : "Pending — phpBB extension stub-seam is dark",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation failed — missing/invalid field"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_FORUM or ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
+          }
+        }
+      }
+    },
+    "/bff/forum/system/private-messages" : {
+      "post" : {
+        "tags" : [ "ForumSystem" ],
+        "summary" : "Send a phpBB private message from the @system account to the user mapped from a Casdoor subject (idempotent).",
+        "operationId" : "sendSystemPrivateMessage",
+        "parameters" : [ {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SystemPrivateMessage"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Sent, or the same Idempotency-Key and body replayed: {\"id\": <phpBB msg_id>}",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Missing/invalid Idempotency-Key or body",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_SYSTEM (admin and superadmin included)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "{\"code\":\"unknown_recipient\"}: the subject maps to no phpBB user",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "{\"code\":\"idempotency_in_progress\"}",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "{\"code\":\"idempotency_key_reused\"}: same key, different body",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "502" : {
+            "description" : "{\"code\":\"forum_upstream_error\"}: the extension failed or is missing the route",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "{\"code\":\"forum_unavailable\"}: phpbb.enabled=false",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
                 }
               }
             }
@@ -370,7 +600,7 @@
         },
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Topic moderation action applied",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -381,6 +611,105 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Validation failed — missing/invalid action field"
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not ROLE_ADMIN and does not hold both ROLE_MOD and ROLE_FORUM"
+          },
+          "404" : {
+            "description" : "Topic not found"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
+          }
+        }
+      }
+    },
+    "/bff/forum/moderation/queue/{id}/reject" : {
+      "post" : {
+        "tags" : [ "ForumModeration" ],
+        "summary" : "Reject a queued post (MOD+FORUM or ADMIN; audited).",
+        "operationId" : "rejectForumModerationQueuedPost",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Post rejected",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not ROLE_ADMIN and does not hold both ROLE_MOD and ROLE_FORUM"
+          },
+          "404" : {
+            "description" : "Queued post not found"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
+          }
+        }
+      }
+    },
+    "/bff/forum/moderation/queue/{id}/approve" : {
+      "post" : {
+        "tags" : [ "ForumModeration" ],
+        "summary" : "Approve a queued post (MOD+FORUM or ADMIN; audited).",
+        "operationId" : "approveForumModerationQueuedPost",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Post approved",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not ROLE_ADMIN and does not hold both ROLE_MOD and ROLE_FORUM"
+          },
+          "404" : {
+            "description" : "Queued post not found"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -429,7 +758,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Ban applied in phpBB (real OK from extension)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -440,6 +769,28 @@
                 }
               }
             }
+          },
+          "202" : {
+            "description" : "Pending-reconcile — phpBB seam is STUBBED/degraded; action audited",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       },
@@ -477,7 +828,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Ban lifted in phpBB (real OK from extension)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -488,6 +839,28 @@
                 }
               }
             }
+          },
+          "202" : {
+            "description" : "Pending-reconcile — phpBB seam is STUBBED/degraded; action audited",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -516,7 +889,11 @@
         },
         "responses" : {
           "400" : {
-            "description" : "Bad Request",
+            "description" : "Name missing or invalid",
+            "content" : { }
+          },
+          "200" : {
+            "description" : "Style installed",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -528,18 +905,14 @@
               }
             }
           },
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "object",
-                  "additionalProperties" : {
-                    "type" : "object"
-                  }
-                }
-              }
-            }
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -572,7 +945,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Post rejected",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -583,6 +956,18 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "404" : {
+            "description" : "Queued post not found"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -615,7 +1000,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Post approved",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -626,6 +1011,18 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "404" : {
+            "description" : "Queued post not found"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -654,7 +1051,11 @@
         },
         "responses" : {
           "400" : {
-            "description" : "Bad Request",
+            "description" : "Name missing or invalid",
+            "content" : { }
+          },
+          "200" : {
+            "description" : "Extension installed",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -666,18 +1067,14 @@
               }
             }
           },
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "object",
-                  "additionalProperties" : {
-                    "type" : "object"
-                  }
-                }
-              }
-            }
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -702,7 +1099,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Category list returned (empty when phpBB seam is dark)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -713,6 +1110,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       },
@@ -732,7 +1138,11 @@
         },
         "responses" : {
           "400" : {
-            "description" : "Bad Request",
+            "description" : "Validation failed — missing/invalid field",
+            "content" : { }
+          },
+          "200" : {
+            "description" : "Category created in phpBB",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -744,8 +1154,8 @@
               }
             }
           },
-          "200" : {
-            "description" : "OK",
+          "202" : {
+            "description" : "Pending-reconcile — phpBB seam is dark; action audited",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -756,6 +1166,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -776,7 +1195,7 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Topic and replies returned (empty maps when seam is dark)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -787,6 +1206,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_FORUM or ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -798,7 +1226,7 @@
         "operationId" : "viewForumModerationQueue",
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Moderation queue depth and source returned",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -809,6 +1237,46 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not ROLE_ADMIN and does not hold both ROLE_MOD and ROLE_FORUM"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
+          }
+        }
+      }
+    },
+    "/bff/forum/moderation/queue/items" : {
+      "get" : {
+        "tags" : [ "ForumModeration" ],
+        "summary" : "List the queued posts awaiting approve/reject (MOD+FORUM or ADMIN; empty when seam dark).",
+        "operationId" : "listForumModerationQueueItems",
+        "responses" : {
+          "200" : {
+            "description" : "Queued posts returned (empty when phpBB seam is dark)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller is not ROLE_ADMIN and does not hold both ROLE_MOD and ROLE_FORUM"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -820,7 +1288,7 @@
         "operationId" : "listForumCategories",
         "responses" : {
           "200" : {
-            "description" : "OK",
+            "description" : "Category list returned",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -831,6 +1299,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_FORUM or ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -855,7 +1332,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "User list returned (empty when phpBB seam is dark)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -866,6 +1343,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -898,7 +1384,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Forum user returned",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -906,6 +1392,25 @@
                 }
               }
             }
+          },
+          "204" : {
+            "description" : "User not found in phpBB (seam dark or user absent)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ForumUser"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -930,7 +1435,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Stats returned (may be empty/zero when the phpBB seam is dark)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -938,6 +1443,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -962,7 +1476,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Moderation queue returned (empty when phpBB seam is dark)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -973,6 +1487,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -1006,7 +1529,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Audit trail returned (newest-first, server-capped; domain-scoped; SUPERADMIN sees all)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1017,6 +1540,15 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Unauthenticated"
+          },
+          "403" : {
+            "description" : "Caller lacks ROLE_ADMIN"
+          },
+          "500" : {
+            "description" : "Unexpected server error"
           }
         }
       }
@@ -1035,7 +1567,7 @@
           "characterImgRef" : {
             "maxLength" : 256,
             "minLength" : 0,
-            "pattern" : "^/bff/user/(?!.*\\.\\.)[A-Za-z0-9._/-]{1,246}$",
+            "pattern" : "^/bff/user/(?!.*\\.\\.)(?!/)(?!.*//)(?!(?:.*/)?\\.(?:/|$))[A-Za-z0-9._/-]{1,246}$",
             "type" : "string"
           },
           "voiceboxStyle" : {
@@ -1157,6 +1689,27 @@
         "type" : "object",
         "properties" : {
           "body" : {
+            "maxLength" : 64000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "SystemPrivateMessage" : {
+        "required" : [ "recipient" ],
+        "type" : "object",
+        "properties" : {
+          "recipient" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subject" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "text" : {
             "maxLength" : 64000,
             "minLength" : 0,
             "type" : "string"
