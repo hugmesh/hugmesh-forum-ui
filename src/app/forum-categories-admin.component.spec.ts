@@ -88,6 +88,7 @@ describe('ForumCategoriesAdminComponent', () => {
     const o = q('cat-outcome')!;
     expect(o.getAttribute('role')).toBe('alert');
     expect(o.textContent).toContain('NOT created');
+    expect(o.textContent).toContain('phpBB forum service');
     expect(fixture.componentInstance.name()).toBe('Lost');
   });
 
