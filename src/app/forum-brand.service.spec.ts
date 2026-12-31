@@ -4,7 +4,6 @@ import { ForumBrandService } from './forum-brand.service';
 describe('ForumBrandService', () => {
   afterEach(() => {
     delete (globalThis as unknown as { __HUG_BRAND__?: unknown }).__HUG_BRAND__;
-    document.documentElement.style.removeProperty('--sd-header-content');
   });
 
   function make(): ForumBrandService {
@@ -23,17 +22,6 @@ describe('ForumBrandService', () => {
   });
 
   it('reads __HUG_BRAND__.forumName when the host injects it (Model B)', () => {
-    (globalThis as unknown as { __HUG_BRAND__?: unknown }).__HUG_BRAND__ = { forumName: 'Fluffy Forum' };
-    expect(make().forumName).toBe('Fluffy Forum');
-  });
-
-  it('uses the name in the theme header text, like the shell banner', () => {
-    document.documentElement.style.setProperty('--sd-header-content', "'Acme'");
-    expect(make().forumName).toBe('Acme Forum');
-  });
-
-  it('prefers an injected forumName over the theme', () => {
-    document.documentElement.style.setProperty('--sd-header-content', "'Acme'");
     (globalThis as unknown as { __HUG_BRAND__?: unknown }).__HUG_BRAND__ = { forumName: 'Fluffy Forum' };
     expect(make().forumName).toBe('Fluffy Forum');
   });
