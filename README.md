@@ -172,7 +172,7 @@ fragment and the VN character and sticker endpoints.
 | `categories/:id` | `TopicsListComponent` | paginated topics in a category (sort: latest / oldest / replies; prev/next pager) |
 | `topics/:id` | `TopicDetailComponent` | the topic + ordered posts + inline reply form; edit/delete for the post's owner or a moderator; lock/unlock for a moderator |
 | `create-topic` | `CreateTopicComponent` | new topic (category + Markdown title/body + live preview) |
-| `moderation` | `ModerationQueueComponent` | the moderation queue, for moderators: how many posts wait, the posts with a link to each topic, and approve or reject for one post or a selection |
+| `moderation` | `ModerationQueueComponent` | moderation queue depth for moderators (a count, not the queued posts) |
 | `profile/:subject` | `ForumProfileComponent` | embeds the platform's federated user-profile fragment for the poster |
 
 `src/app/app.routes.ts` is a thin dev-only shell. It mounts `FORUM_ROUTES` at the root
