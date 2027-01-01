@@ -6,9 +6,7 @@
 # *.hugmesh.net vanity wildcard would swallow). Consumes same-origin
 # /bff/forum/** (the hugmesh-forum-bff-api wraps the headless phpBB backend).
 # Angular CLI 22 requires Node >= 24.15.
-# The build stage runs on the builder's own processor: what it makes (a jar or static
-# files) is the same for every architecture. Only the final stage is per platform.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
