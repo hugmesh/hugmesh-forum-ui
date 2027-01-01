@@ -9,11 +9,14 @@ import { OutputRef, Type } from '@angular/core';
  * the exposed module `./mfa-step-up` (login-ui `src/app/mfa-step-up.ts`). Forum,
  * mod and wiki load THAT in place instead of each carrying a copy.
  *
- * <h2>Decision 35, as revised on 2026-12-18: the shell says where it is</h2>
- * {@link loginRemoteEntry} takes the `login` row of the manifest the host shell
- * published, and only when it is on this page's own site, because the file it names
- * is code that runs in a signed-in page. {@link LOGIN_REMOTE_ENTRY} is the fallback,
- * for a shell that published nothing. `login-remote.spec.ts` pins both.
+ * <h2>Decision 35 = A: the remote entry is HARDCODED</h2>
+ * {@link LOGIN_REMOTE_ENTRY} is the one place the login remote's entry URL is
+ * spelled in this repo. It is NOT taken from the host's federation manifest, a
+ * `window` global or a runtime config: a manifest row or a global would be a
+ * second source of truth for a path the fe-gateway fixes anyway
+ * (`/login/**` -> hugmesh-login-ui), and a runtime-supplied URL would be an
+ * injection seam into a security surface. `login-remote.spec.ts` pins the
+ * literal.
  *
  * <h2>Why NOT `loadRemoteModule` from this bundle (measured 2026-11-04)</h2>
  * `@angular-architects/native-federation` is never a shared external (the
@@ -59,51 +62,10 @@ import { OutputRef, Type } from '@angular/core';
  * can assert exactly what is fetched, mapped and imported.
  */
 
-/** The login remote's usual entry, and the fallback: root-relative, so it
+/** The login remote's entry, as decision 35 hardcodes it: root-relative, so it
  *  resolves against the ORIGIN (the host shell's) and not against this remote's
  *  own mount path. */
 export const LOGIN_REMOTE_ENTRY = '/login/remoteEntry.json';
-
-const ENTRY_PATH = /^(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+\/remoteEntry\.json$/;
-
-/**
- * Whether `value` may be loaded as a remote's entry on a page at `host`: a path on this
- * site, or an https address on this page's own host or a name below it. The file it names
- * is code that runs in a signed-in page, so anything else is refused.
- */
-export function isOwnRemoteEntry(value: unknown, host: string): value is string {
-  if (typeof value !== 'string') return false;
-  if (ENTRY_PATH.test(value)) return true;
-  if (!value.startsWith('https://')) return false;
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return false;
-  }
-  return url.href === value && !url.username && !url.password && !url.search && !url.hash
-    && ENTRY_PATH.test(url.pathname)
-    && (url.hostname === host || url.hostname.endsWith(`.${host}`));
-}
-
-/** The `login` row the host shell resolved and published for its remotes, if there is one. */
-function publishedLoginEntry(): unknown {
-  return (globalThis as { __HUG_FEDERATION_MANIFEST__?: Record<string, unknown> }).__HUG_FEDERATION_MANIFEST__?.['login'];
-}
-
-/**
- * The address to load the sign-in remote from: the one the shell published, when it is on
- * this page's own site, else {@link LOGIN_REMOTE_ENTRY}. Read at every load, because the
- * shell publishes after this file is evaluated. The operator sets it with
- * HUG_LOGIN_REMOTE_ENTRY on the shell (decision 35 as revised on 2026-12-18,
- * hugmesh-generator#1823).
- */
-export function loginRemoteEntry(
-  published: unknown = publishedLoginEntry(),
-  host: string = globalThis.location.hostname,
-): string {
-  return isOwnRemoteEntry(published, host) ? published : LOGIN_REMOTE_ENTRY;
-}
 
 /** The remote name + exposed module, byte-identical to login-ui's exported
  *  `MFA_STEP_UP_REMOTE` (`src/app/mfa-step-up.ts`). The name is checked against
@@ -228,7 +190,7 @@ export async function loadExposedModule(
  */
 export const mfaStepUpRemoteLoader = {
   load: (deps: RemoteLoadDeps = DEFAULT_REMOTE_LOAD_DEPS): Promise<Type<MfaStepUpComponentLike>> =>
-    loadExposedModule(loginRemoteEntry(), MFA_STEP_UP_REMOTE.remoteName, MFA_STEP_UP_REMOTE.exposedModule, deps)
+    loadExposedModule(LOGIN_REMOTE_ENTRY, MFA_STEP_UP_REMOTE.remoteName, MFA_STEP_UP_REMOTE.exposedModule, deps)
       .then((m) => {
         const mod = m as Partial<MfaStepUpModule> | null | undefined;
         if (!mod || typeof mod.loadMfaStepUpComponent !== 'function') {

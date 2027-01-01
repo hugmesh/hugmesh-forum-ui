@@ -2,7 +2,6 @@ import { output } from '@angular/core';
 
 import {
   LOGIN_REMOTE_ENTRY,
-  loginRemoteEntry,
   MFA_STEP_UP_REMOTE,
   ModuleShim,
   RemoteEntryInfo,
@@ -154,53 +153,5 @@ describe('login remote (decisions 21/35 consumer)', () => {
     await loadExposedModule('https://other.example.test/login/remoteEntry.json', 'login', './mfa-step-up', d);
     expect(d.fetched).toEqual(['https://other.example.test/login/remoteEntry.json']);
     expect(imported).toEqual(['https://other.example.test/login/mfa-step-up-VVLGMEOE.js']);
-  });
-});
-
-describe('where the sign-in remote is loaded from (hugmesh-generator#1823)', () => {
-  const HOST = 'mesh.example';
-
-  it('uses the usual address when the shell published none', () => {
-    expect(loginRemoteEntry(undefined, HOST)).toBe('/login/remoteEntry.json');
-  });
-
-  for (const ok of ['/signin/remoteEntry.json', 'https://mesh.example/a/remoteEntry.json', 'https://login.mesh.example/a/remoteEntry.json']) {
-    it(`uses ${ok} when the shell published it`, () => {
-      expect(loginRemoteEntry(ok, HOST)).toBe(ok);
-    });
-  }
-
-  for (const bad of [
-    'https://evil.example/login/remoteEntry.json',
-    'https://mesh.example.evil.example/login/remoteEntry.json',
-    'https://evilmesh.example/login/remoteEntry.json',
-    'https://user@mesh.example/login/remoteEntry.json',
-    'http://mesh.example/login/remoteEntry.json',
-    '//evil.example/login/remoteEntry.json',
-    '/\\evil.example/login/remoteEntry.json',
-    '/login/../evil/remoteEntry.json',
-    '/login/remoteEntry.json?x=1',
-    '/login/other.js',
-    'javascript:alert(1)',
-    'data:application/json,{}',
-    '',
-    7,
-    null,
-  ]) {
-    it(`falls back to the usual address for ${JSON.stringify(bad)}`, () => {
-      expect(loginRemoteEntry(bad, HOST)).toBe('/login/remoteEntry.json');
-    });
-  }
-
-  it('reads the published address at the time of the load', async () => {
-    const g = globalThis as { __HUG_FEDERATION_MANIFEST__?: unknown };
-    g.__HUG_FEDERATION_MANIFEST__ = { login: '/signin/remoteEntry.json' };
-    try {
-      const d = deps();
-      await mfaStepUpRemoteLoader.load(d);
-      expect(d.fetched).toEqual(['/signin/remoteEntry.json']);
-    } finally {
-      delete g.__HUG_FEDERATION_MANIFEST__;
-    }
   });
 });
