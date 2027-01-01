@@ -79,7 +79,7 @@ export class ForumCategoriesAdminComponent {
       } else {
         this.outcome.set({
           kind: 'alert',
-          text: `Category "${name}" was NOT created: the forum board (phpBB) did not answer. Nothing changed. If this mesh never had the board, retrying will not help: turn on the phpBB forum service for the mesh, then try again.`,
+          text: `Category "${name}" was NOT created: the forum board is not reachable right now. Nothing changed; try again once it is back.`,
         });
       }
     } catch {
